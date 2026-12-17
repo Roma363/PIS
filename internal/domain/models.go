@@ -19,6 +19,24 @@ const (
 	StatusDown     AvailabilityStatus = "DOWN"
 )
 
+// ParseAvailabilityStatus виконує регістрозалежний парсинг статусу доступності
+// зі стабільної множини { "UP", "DEGRADED", "DOWN" } (REQ-ADD-001, REQ-ADD-002, REQ-NF-007).
+//
+// TDD RED stub: реалізація виконується після [STOP — HUMAN TEST-GATE (Addendum)].
+func ParseAvailabilityStatus(raw string) (AvailabilityStatus, bool) {
+	return "", false
+}
+
+// HealthSummary — агрегований in-memory зріз станів доступності активних ресурсів
+// (REQ-ADD-003, REQ-ADD-004). Обов'язковий інваріант: Total == Up + Degraded + Down + Pending.
+type HealthSummary struct {
+	Total    int `json:"total"`
+	Up       int `json:"up"`
+	Degraded int `json:"degraded"`
+	Down     int `json:"down"`
+	Pending  int `json:"pending"`
+}
+
 // Дефолти та константи зі spec/srs.md (REQ-F-005, REQ-F-008).
 const (
 	DefaultIntervalSeconds    = 10

@@ -376,3 +376,225 @@ func TestMemoryStore_ConcurrentAccess_RaceFree(t *testing.T) {
 		t.Fatalf("[REQ-NF-005/RISK-003] final List() len = %d, want %d", len(final), stableCount)
 	}
 }
+
+// ---------- Addendum ADD-001 tests (REQ-ADD-001, REQ-ADD-003, REQ-ADD-004, TASK-033) ----------
+
+// TC-STR-ADD-001 (REQ-ADD-001, AC-ADD-001.1..4, BDD-ADD-001, BDD-ADD-004):
+// ListByStatus повертає не-nil порожній слайс без збігів, фільтрує виключно за останнім статусом,
+// сортує за id за зростанням, виключає pending-ресурси та негайно відображає оновлення й видалення.
+func TestMemoryStore_ListByStatus_FiltersSortsAndExcludesPending(t *testing.T) {
+	st := store.NewMemory()
+
+	// Порожнє сховище -> не-nil порожній слайс (AC-ADD-001.3, BDD-ADD-004).
+	empty := st.ListByStatus(domain.StatusDown)
+	if empty == nil {
+		t.Fatalf("[REQ-ADD-001/AC-ADD-001.3] ListByStatus on empty store returned nil slice, want non-nil empty []domain.Resource{}")
+	}
+	if len(empty) != 0 {
+		t.Fatalf("[REQ-ADD-001/AC-ADD-001.3] ListByStatus on empty store len = %d, want 0", len(empty))
+	}
+
+	// Реєструємо ресурси в невідсортованому порядку + один pending (без CheckResult).
+	for _, r := range []domain.Resource{
+		sampleResource("res-up-b", "https://up-b.example.com"),
+		sampleResource("res-down", "https://down.example.com"),
+		sampleResource("res-up-a", "https://up-a.example.com"),
+		sampleResource("res-deg", "https://deg.example.com"),
+		sampleResource("res-new", "https://new.example.com"),
+	} {
+		if err := st.Create(r); err != nil {
+			t.Fatalf("setup Create(%s): %v", r.ID, err)
+		}
+	}
+	st.SaveResult(sampleResult("res-up-b", "https://up-b.example.com", domain.StatusUp, 200, 100, ""))
+	st.SaveResult(sampleResult("res-up-a", "https://up-a.example.com", domain.StatusUp, 200, 80, ""))
+	st.SaveResult(sampleResult("res-deg", "https://deg.example.com", domain.StatusDegraded, 200, 1100, ""))
+	st.SaveResult(sampleResult("res-down", "https://down.example.com", domain.StatusDown, 503, 50, ""))
+
+	// UP: рівно ["res-up-a", "res-up-b"] у детермінованому порядку за id за зростанням (AC-ADD-001.1).
+	ups := st.ListByStatus(domain.StatusUp)
+	if len(ups) != 2 || ups[0].ID != "res-up-a" || ups[1].ID != "res-up-b" {
+		t.Fatalf("[REQ-ADD-001/AC-ADD-001.1] ListByStatus(UP) = %+v, want [res-up-a, res-up-b] sorted by id", ups)
+	}
+	// Ізоляція копій: мутація повернутого зрізу не змінює стан сховища.
+	ups[0].URL = "https://mutated.invalid"
+	if got, _ := st.Get("res-up-a"); got.URL == "https://mutated.invalid" {
+		t.Fatalf("[REQ-NF-005] mutating slice from ListByStatus corrupted store state")
+	}
+
+	// DEGRADED: рівно ["res-deg"].
+	degs := st.ListByStatus(domain.StatusDegraded)
+	if len(degs) != 1 || degs[0].ID != "res-deg" {
+		t.Fatalf("[REQ-ADD-001/AC-ADD-001.1] ListByStatus(DEGRADED) = %+v, want [res-deg]", degs)
+	}
+
+	// DOWN: рівно ["res-down"] (BDD-ADD-001).
+	downs := st.ListByStatus(domain.StatusDown)
+	if len(downs) != 1 || downs[0].ID != "res-down" {
+		t.Fatalf("[REQ-ADD-001/BDD-ADD-001] ListByStatus(DOWN) = %+v, want [res-down]", downs)
+	}
+
+	// Pending-ресурс присутній у List(), але відсутній у всіх 3 фільтрах (AC-ADD-001.2).
+	if len(st.List()) != 5 {
+		t.Fatalf("[REQ-ADD-001/AC-ADD-001.2] List() len = %d, want 5 (including pending)", len(st.List()))
+	}
+
+	// Динамічна зміна статусу res-up-a (UP -> DOWN) та видалення res-down (AC-ADD-001.4).
+	st.SaveResult(sampleResult("res-up-a", "https://up-a.example.com", domain.StatusDown, 0, 2000, "timeout"))
+	if err := st.Delete("res-down"); err != nil {
+		t.Fatalf("Delete(res-down): %v", err)
+	}
+
+	upsAfter := st.ListByStatus(domain.StatusUp)
+	if len(upsAfter) != 1 || upsAfter[0].ID != "res-up-b" {
+		t.Fatalf("[REQ-ADD-001/AC-ADD-001.4] ListByStatus(UP) after transition = %+v, want [res-up-b]", upsAfter)
+	}
+	downsAfter := st.ListByStatus(domain.StatusDown)
+	if len(downsAfter) != 1 || downsAfter[0].ID != "res-up-a" {
+		t.Fatalf("[REQ-ADD-001/AC-ADD-001.4] ListByStatus(DOWN) after transition+delete = %+v, want [res-up-a]", downsAfter)
+	}
+}
+
+// TC-STR-ADD-002 (REQ-ADD-003, AC-ADD-003.1, AC-ADD-003.2, BDD-ADD-003, BDD-ADD-004):
+// Summary повертає коректні нулі для порожнього сховища та точно оновлює лічильники
+// total/up/degraded/down/pending під час Create, першої перевірки, зміни статусу й Delete.
+func TestMemoryStore_Summary_EmptyMixedAndLifecycleTransitions(t *testing.T) {
+	st := store.NewMemory()
+
+	assertSummary := func(stage string, want domain.HealthSummary) {
+		t.Helper()
+		got := st.Summary()
+		if got.Total < 0 || got.Up < 0 || got.Degraded < 0 || got.Down < 0 || got.Pending < 0 {
+			t.Fatalf("[REQ-ADD-003/%s] Summary has negative counter: %+v", stage, got)
+		}
+		if got.Total != got.Up+got.Degraded+got.Down+got.Pending {
+			t.Fatalf("[REQ-ADD-003/%s] Summary invariant broken: %+v", stage, got)
+		}
+		if got != want {
+			t.Fatalf("[REQ-ADD-003/%s] Summary() = %+v, want %+v", stage, got, want)
+		}
+	}
+
+	// 1. Порожнє сховище (AC-ADD-003.2, BDD-ADD-004).
+	assertSummary("empty", domain.HealthSummary{Total: 0, Up: 0, Degraded: 0, Down: 0, Pending: 0})
+
+	// 2. Створення 5 ресурсів -> усі 5 у pending (+1 total, +1 pending на кожен Create).
+	for _, id := range []string{"r-up-1", "r-up-2", "r-deg-1", "r-down-1", "r-pend-1"} {
+		if err := st.Create(sampleResource(id, "https://"+id+".example.com")); err != nil {
+			t.Fatalf("Create(%s): %v", id, err)
+		}
+	}
+	assertSummary("all-pending", domain.HealthSummary{Total: 5, Up: 0, Degraded: 0, Down: 0, Pending: 5})
+
+	// 3. Змішаний стан BDD-ADD-003: 2 UP, 1 DEGRADED, 1 DOWN, 1 pending.
+	st.SaveResult(sampleResult("r-up-1", "https://r-up-1.example.com", domain.StatusUp, 200, 100, ""))
+	st.SaveResult(sampleResult("r-up-2", "https://r-up-2.example.com", domain.StatusUp, 200, 200, ""))
+	st.SaveResult(sampleResult("r-deg-1", "https://r-deg-1.example.com", domain.StatusDegraded, 200, 1100, ""))
+	st.SaveResult(sampleResult("r-down-1", "https://r-down-1.example.com", domain.StatusDown, 500, 50, ""))
+	assertSummary("mixed-BDD-ADD-003", domain.HealthSummary{Total: 5, Up: 2, Degraded: 1, Down: 1, Pending: 1})
+
+	// 4. Перша перевірка pending -> UP (-1 pending, +1 up) і видалення DOWN (-1 total, -1 down).
+	st.SaveResult(sampleResult("r-pend-1", "https://r-pend-1.example.com", domain.StatusUp, 200, 90, ""))
+	if err := st.Delete("r-down-1"); err != nil {
+		t.Fatalf("Delete(r-down-1): %v", err)
+	}
+	assertSummary("after-pending-up-and-delete-down", domain.HealthSummary{Total: 4, Up: 3, Degraded: 1, Down: 0, Pending: 0})
+
+	// 5. Зміна статусу UP -> DEGRADED (-1 up, +1 degraded) і видалення pending-ресурсу.
+	st.SaveResult(sampleResult("r-up-2", "https://r-up-2.example.com", domain.StatusDegraded, 200, 1500, ""))
+	assertSummary("after-status-change", domain.HealthSummary{Total: 4, Up: 2, Degraded: 2, Down: 0, Pending: 0})
+
+	if err := st.Create(sampleResource("r-temp-pend", "https://temp.example.com")); err != nil {
+		t.Fatalf("Create(r-temp-pend): %v", err)
+	}
+	assertSummary("after-temp-pending-create", domain.HealthSummary{Total: 5, Up: 2, Degraded: 2, Down: 0, Pending: 1})
+	if err := st.Delete("r-temp-pend"); err != nil {
+		t.Fatalf("Delete(r-temp-pend): %v", err)
+	}
+	assertSummary("after-temp-pending-delete", domain.HealthSummary{Total: 4, Up: 2, Degraded: 2, Down: 0, Pending: 0})
+}
+
+// TC-STR-ADD-003 (REQ-ADD-004, AC-ADD-004.1, RISK-003):
+// Конкурентний стрес-тест (>= 20 горутин: Create, Delete, SaveResult, ListByStatus, Summary)
+// під go test -race без data race та з атомарним інваріантом total == up + degraded + down + pending.
+func TestMemoryStore_Addendum_ConcurrentSummaryAndListByStatus_RaceFree(t *testing.T) {
+	st := store.NewMemory()
+
+	const stableCount = 6
+	statuses := []domain.AvailabilityStatus{domain.StatusUp, domain.StatusDegraded, domain.StatusDown}
+	for i := range stableCount {
+		id := fmt.Sprintf("stable-%d", i)
+		if err := st.Create(sampleResource(id, "https://"+id+".example.com")); err != nil {
+			t.Fatalf("setup Create(%s): %v", id, err)
+		}
+		st.SaveResult(sampleResult(id, "https://"+id+".example.com", statuses[i%len(statuses)], 200, 100, ""))
+	}
+
+	const writers = 12
+	const readers = 12
+	const iterations = 60
+	var wg sync.WaitGroup
+	errCh := make(chan error, (writers+readers)*4)
+
+	for w := range writers {
+		wg.Add(1)
+		go func(w int) {
+			defer wg.Done()
+			for i := range iterations {
+				dynID := fmt.Sprintf("add-w-%d-%d", w, i)
+				r := sampleResource(dynID, "https://dyn.example.com/"+dynID)
+				if err := st.Create(r); err != nil {
+					errCh <- fmt.Errorf("Create(%s): %w", dynID, err)
+					return
+				}
+				st.SaveResult(sampleResult(dynID, r.URL, statuses[(w+i)%len(statuses)], 200, int64(i+1), ""))
+				if err := st.Delete(dynID); err != nil {
+					errCh <- fmt.Errorf("Delete(%s): %w", dynID, err)
+					return
+				}
+				stableID := fmt.Sprintf("stable-%d", (w+i)%stableCount)
+				st.SaveResult(sampleResult(stableID, "https://"+stableID+".example.com", statuses[(w+i+1)%len(statuses)], 200, 150, ""))
+			}
+		}(w)
+	}
+
+	for r := range readers {
+		wg.Add(1)
+		go func(r int) {
+			defer wg.Done()
+			for i := range iterations {
+				sum := st.Summary()
+				if sum.Total < stableCount || sum.Up < 0 || sum.Degraded < 0 || sum.Down < 0 || sum.Pending < 0 {
+					errCh <- fmt.Errorf("[AC-ADD-004.1] invalid Summary counters: %+v", sum)
+					return
+				}
+				if sum.Total != sum.Up+sum.Degraded+sum.Down+sum.Pending {
+					errCh <- fmt.Errorf("[AC-ADD-004.1/RISK-003] non-atomic Summary invariant broken: %+v", sum)
+					return
+				}
+				filtered := st.ListByStatus(statuses[(r+i)%len(statuses)])
+				if filtered == nil {
+					errCh <- fmt.Errorf("[REQ-ADD-001/AC-ADD-004.1] ListByStatus returned nil slice under concurrency")
+					return
+				}
+				for j := 1; j < len(filtered); j++ {
+					if filtered[j-1].ID >= filtered[j].ID {
+						errCh <- fmt.Errorf("[REQ-ADD-001] ListByStatus not strictly sorted ascending: %q >= %q", filtered[j-1].ID, filtered[j].ID)
+						return
+					}
+				}
+			}
+		}(r)
+	}
+
+	wg.Wait()
+	close(errCh)
+	for err := range errCh {
+		t.Fatalf("[REQ-ADD-004/AC-ADD-004.1] %v", err)
+	}
+
+	finalSum := st.Summary()
+	if finalSum.Total != stableCount || finalSum.Pending != 0 || finalSum.Total != finalSum.Up+finalSum.Degraded+finalSum.Down+finalSum.Pending {
+		t.Fatalf("[REQ-ADD-004] unexpected final Summary after concurrent run: %+v", finalSum)
+	}
+}

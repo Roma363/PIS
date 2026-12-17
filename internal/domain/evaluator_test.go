@@ -150,3 +150,39 @@ func TestDomainConstants(t *testing.T) {
 		}
 	}
 }
+
+// TC-DOM-ADD-001 (REQ-ADD-001, REQ-ADD-002, REQ-NF-007, AC-ADD-002.1):
+// Регістрозалежний парсинг AvailabilityStatus приймає виключно {"UP", "DEGRADED", "DOWN"}
+// і відхиляє порожні рядки, нижній/змішаний регістр, пробіли, "PENDING" та комбіновані значення.
+func TestParseAvailabilityStatus_CaseSensitiveStableSet(t *testing.T) {
+	cases := []struct {
+		name     string
+		input    string
+		want     domain.AvailabilityStatus
+		wantBool bool
+	}{
+		{"valid_UP", "UP", domain.StatusUp, true},
+		{"valid_DEGRADED", "DEGRADED", domain.StatusDegraded, true},
+		{"valid_DOWN", "DOWN", domain.StatusDown, true},
+		{"empty", "", "", false},
+		{"lowercase_up", "up", "", false},
+		{"mixed_case_Up", "Up", "", false},
+		{"lowercase_degraded", "degraded", "", false},
+		{"lowercase_down", "down", "", false},
+		{"leading_space", " UP", "", false},
+		{"trailing_space", "UP ", "", false},
+		{"pending_not_in_enum", "PENDING", "", false},
+		{"unknown_value", "UNKNOWN", "", false},
+		{"comma_separated", "UP,DOWN", "", false},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := domain.ParseAvailabilityStatus(tc.input)
+			if ok != tc.wantBool || got != tc.want {
+				t.Fatalf("[REQ-ADD-001/REQ-ADD-002/REQ-NF-007] ParseAvailabilityStatus(%q) = (%q, %v), want (%q, %v)",
+					tc.input, got, ok, tc.want, tc.wantBool)
+			}
+		})
+	}
+}

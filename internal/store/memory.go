@@ -21,6 +21,8 @@ var ErrResultNotFound = fmt.Errorf("%w: no check results yet", domain.ErrNotFoun
 // ResourceStore — контракт потокобезпечного in-memory сховища ресурсів і LastResult.
 type ResourceStore interface {
 	List() []domain.Resource
+	ListByStatus(status domain.AvailabilityStatus) []domain.Resource
+	Summary() domain.HealthSummary
 	Get(id string) (domain.Resource, error)
 	Create(r domain.Resource) error
 	Delete(id string) error
@@ -160,6 +162,21 @@ func (s *MemoryStore) LastResult(id string) (domain.CheckResult, error) {
 		return domain.CheckResult{}, fmt.Errorf("%w: %s", ErrResultNotFound, id)
 	}
 	return res, nil
+}
+
+// ListByStatus повертає відсортовані за id копії ресурсів із вказаним останнім статусом
+// (REQ-ADD-001, REQ-ADD-004).
+//
+// TDD RED stub: реалізація виконується після [STOP — HUMAN TEST-GATE (Addendum)].
+func (s *MemoryStore) ListByStatus(status domain.AvailabilityStatus) []domain.Resource {
+	return nil
+}
+
+// Summary повертає атомарний in-memory зріз станів активних ресурсів (REQ-ADD-003, REQ-ADD-004).
+//
+// TDD RED stub: реалізація виконується після [STOP — HUMAN TEST-GATE (Addendum)].
+func (s *MemoryStore) Summary() domain.HealthSummary {
+	return domain.HealthSummary{Total: -1}
 }
 
 var _ ResourceStore = (*MemoryStore)(nil)

@@ -855,3 +855,128 @@ func TestOpenAPIContract_POS_And_BDD_ExamplesConformToSchemas(t *testing.T) {
 		t.Errorf("POS-006: DELETE 204 No Content must not define response body content")
 	}
 }
+
+// TC-OAPI-ADD-001 (spec/addendum_001.md §6.2, §6.4; REQ-ADD-001..004):
+// Статична контрактна верифікація оновлень spec/openapi.yaml v1.1.0:
+// GET /api/v1/resources?status=..., GET /api/v1/summary, HealthSummary, ResourceStatusQueryParam та приклади.
+func TestOpenAPIContract_Addendum001_SummaryAndStatusFilter(t *testing.T) {
+	doc := loadOpenAPISpec(t)
+
+	info := getMap(t, doc, "info")
+	if got := fmt.Sprint(info["version"]); got != "1.1.0" {
+		t.Errorf("[ADD-001] info.version = %q, want 1.1.0", got)
+	}
+
+	// 1. ResourceStatusQueryParam і прив'язка до GET /api/v1/resources.
+	statusParam := getMap(t, doc, "components", "parameters", "ResourceStatusQueryParam")
+	if fmt.Sprint(statusParam["name"]) != "status" || fmt.Sprint(statusParam["in"]) != "query" {
+		t.Errorf("[REQ-ADD-001] ResourceStatusQueryParam must be query param named 'status', got %v", statusParam)
+	}
+	if req, ok := statusParam["required"].(bool); !ok || req {
+		t.Errorf("[REQ-ADD-001] ResourceStatusQueryParam.required must be false, got %v", statusParam["required"])
+	}
+	paramSchema := getMap(t, statusParam, "schema")
+	if gotRef := fmt.Sprint(paramSchema["$ref"]); gotRef != "#/components/schemas/AvailabilityStatus" {
+		t.Errorf("[REQ-ADD-001/REQ-NF-007] ResourceStatusQueryParam.schema.$ref = %q, want AvailabilityStatus", gotRef)
+	}
+
+	listOp := getMap(t, doc, "paths", "/api/v1/resources", "get")
+	listParams, ok := listOp["parameters"].([]any)
+	if !ok || len(listParams) == 0 {
+		t.Fatalf("[REQ-ADD-001] GET /api/v1/resources missing parameters list")
+	}
+	foundParamRef := false
+	for _, p := range listParams {
+		if pm, ok := p.(map[string]any); ok && fmt.Sprint(pm["$ref"]) == "#/components/parameters/ResourceStatusQueryParam" {
+			foundParamRef = true
+			break
+		}
+	}
+	if !foundParamRef {
+		t.Errorf("[REQ-ADD-001] GET /api/v1/resources does not reference #/components/parameters/ResourceStatusQueryParam")
+	}
+
+	// Перевірка нових прикладів 200 та 400 на GET /api/v1/resources.
+	listSchema := getMap(t, listOp, "responses", "200", "content", "application/json", "schema")
+	list200Examples := getMap(t, listOp, "responses", "200", "content", "application/json", "examples")
+	for _, exKey := range []string{"FilteredByStatusDown", "EmptyFilteredList"} {
+		exVal := getMap(t, list200Examples, exKey)["value"]
+		if v := validateAgainstOpenAPISchema(doc, listSchema, exVal, "$.resources.200."+exKey); len(v) > 0 {
+			t.Errorf("[REQ-ADD-001] example %s violates listResources 200 schema: %v", exKey, v)
+		}
+	}
+	errorSchema := getMap(t, doc, "components", "schemas", "ErrorResponse")
+	list400Examples := getMap(t, listOp, "responses", "400", "content", "application/json", "examples")
+	for _, exKey := range []string{"InvalidStatusFilter", "UnsupportedQueryParam"} {
+		exVal := getMap(t, list400Examples, exKey, "value")
+		if fmt.Sprint(exVal["code"]) != "VALIDATION_ERROR" {
+			t.Errorf("[REQ-ADD-002] example %s code = %v, want VALIDATION_ERROR", exKey, exVal["code"])
+		}
+		if v := validateAgainstOpenAPISchema(doc, errorSchema, exVal, "$.resources.400."+exKey); len(v) > 0 {
+			t.Errorf("[REQ-ADD-002] example %s violates ErrorResponse: %v", exKey, v)
+		}
+	}
+
+	// 2. GET /api/v1/summary (getHealthSummary) та схема HealthSummary.
+	summaryOp := getMap(t, doc, "paths", "/api/v1/summary", "get")
+	if gotID := fmt.Sprint(summaryOp["operationId"]); gotID != "getHealthSummary" {
+		t.Errorf("[REQ-ADD-003] GET /api/v1/summary operationId = %q, want getHealthSummary", gotID)
+	}
+	sumReqs, _ := summaryOp["x-srs-requirements"].([]any)
+	reqSet := map[string]bool{}
+	for _, r := range sumReqs {
+		reqSet[fmt.Sprint(r)] = true
+	}
+	for _, wantReq := range []string{"REQ-ADD-002", "REQ-ADD-003", "REQ-ADD-004"} {
+		if !reqSet[wantReq] {
+			t.Errorf("[REQ-ADD-003] GET /api/v1/summary x-srs-requirements missing %q", wantReq)
+		}
+	}
+
+	sumSchema := getMap(t, doc, "components", "schemas", "HealthSummary")
+	if addProps, ok := sumSchema["additionalProperties"].(bool); !ok || addProps {
+		t.Errorf("[REQ-ADD-003] HealthSummary.additionalProperties must be false, got %v", sumSchema["additionalProperties"])
+	}
+	wantFields := []string{"total", "up", "degraded", "down", "pending"}
+	reqFields, ok := sumSchema["required"].([]any)
+	if !ok || len(reqFields) != len(wantFields) {
+		t.Fatalf("[REQ-ADD-003] HealthSummary.required = %v, want 5 fields %v", sumSchema["required"], wantFields)
+	}
+	sumProps := getMap(t, sumSchema, "properties")
+	for i, f := range wantFields {
+		if fmt.Sprint(reqFields[i]) != f {
+			t.Errorf("[REQ-ADD-003] HealthSummary.required[%d] = %q, want %q", i, fmt.Sprint(reqFields[i]), f)
+		}
+		prop := getMap(t, sumProps, f)
+		if fmt.Sprint(prop["type"]) != "integer" {
+			t.Errorf("[REQ-ADD-003] HealthSummary.%s.type = %v, want integer", f, prop["type"])
+		}
+		if minV, ok := toInt64(prop["minimum"]); !ok || minV != 0 {
+			t.Errorf("[REQ-ADD-003] HealthSummary.%s.minimum = %v, want 0", f, prop["minimum"])
+		}
+		if nullable, ok := prop["nullable"].(bool); !ok || nullable {
+			t.Errorf("[REQ-ADD-003] HealthSummary.%s.nullable must be false", f)
+		}
+	}
+
+	// Перевірка прикладів 200 та 400 на GET /api/v1/summary.
+	sum200Examples := getMap(t, summaryOp, "responses", "200", "content", "application/json", "examples")
+	for _, exKey := range []string{"MixedHealthSummary", "EmptyHealthSummary"} {
+		exVal := getMap(t, sum200Examples, exKey, "value")
+		if v := validateAgainstOpenAPISchema(doc, sumSchema, exVal, "$.summary.200."+exKey); len(v) > 0 {
+			t.Errorf("[REQ-ADD-003] example %s violates HealthSummary: %v", exKey, v)
+		}
+	}
+	sum400Ex := getMap(t, summaryOp, "responses", "400", "content", "application/json", "examples", "UnsupportedSummaryQueryParam", "value")
+	if v := validateAgainstOpenAPISchema(doc, errorSchema, sum400Ex, "$.summary.400"); len(v) > 0 {
+		t.Errorf("[REQ-ADD-002] UnsupportedSummaryQueryParam violates ErrorResponse: %v", v)
+	}
+
+	// Негативна перевірка схеми HealthSummary: від'ємне значення та зайве поле відхиляються.
+	if v := validateAgainstOpenAPISchema(doc, sumSchema, mustUnmarshalJSON(t, `{"total":-1,"up":0,"degraded":0,"down":0,"pending":0}`), "$"); len(v) == 0 {
+		t.Errorf("[REQ-ADD-003] HealthSummary schema must reject negative integer")
+	}
+	if v := validateAgainstOpenAPISchema(doc, sumSchema, mustUnmarshalJSON(t, `{"total":0,"up":0,"degraded":0,"down":0,"pending":0,"extra":1}`), "$"); len(v) == 0 {
+		t.Errorf("[REQ-ADD-003] HealthSummary schema must reject additionalProperties")
+	}
+}

@@ -455,3 +455,313 @@ func TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI(t *testing.
 		t.Errorf("[PLAN §3.3] api.response logged = %d, want >= %d", apiRespEvents, len(cases)+1)
 	}
 }
+
+// ---------- Addendum ADD-001 runtime contract & BDD tests (REQ-ADD-001..004, TASK-033) ----------
+
+func registerAndCheck(t *testing.T, env *apiRuntimeEnv, payload string, id string, runCheck bool, wantStatus string) {
+	t.Helper()
+	code, _, body := env.req(t, http.MethodPost, "/api/v1/resources", payload)
+	if code != http.StatusCreated {
+		t.Fatalf("setup POST %s status = %d, want 201 (body=%q)", id, code, string(body))
+	}
+	if !runCheck {
+		return
+	}
+	code, _, body = env.req(t, http.MethodPost, "/api/v1/resources/"+id+"/checks", "")
+	if code != http.StatusOK {
+		t.Fatalf("setup POST %s/checks status = %d, want 200 (body=%q)", id, code, string(body))
+	}
+	var chk map[string]any
+	if err := json.Unmarshal(body, &chk); err != nil {
+		t.Fatalf("setup unmarshal CheckResult %s: %v", id, err)
+	}
+	if chk["status"] != wantStatus {
+		t.Fatalf("setup check %s got status=%v, want %q (body=%s)", id, chk["status"], wantStatus, string(body))
+	}
+}
+
+// TC-CTR-ADD-001 (BDD-ADD-001, POS-ADD-001, REQ-ADD-001, AC-ADD-001.1..4, AC-ADD-003.3):
+// Фільтрація ресурсів за статусом UP/DEGRADED/DOWN через реальний стек (MemoryStore + Probe + API)
+// з виключенням pending, валідацією за spec/openapi.yaml та підтвердженням read-only поведінки.
+func TestContract_BDD_ADD001_POS_ADD001_StatusFilterExcludesPending(t *testing.T) {
+	var hits atomic.Int64
+	mux := http.NewServeMux()
+	mux.HandleFunc("/up", func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(http.StatusOK)
+	})
+	mux.HandleFunc("/deg", func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		time.Sleep(100 * time.Millisecond)
+		w.WriteHeader(http.StatusOK)
+	})
+	mux.HandleFunc("/down", func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(http.StatusServiceUnavailable)
+	})
+	target := httptest.NewServer(mux)
+	defer target.Close()
+
+	env := newAPIRuntimeEnv(t, false)
+	listSchema := getMap(t, env.spec, "paths", "/api/v1/resources", "get", "responses", "200", "content", "application/json", "schema")
+
+	registerAndCheck(t, env, `{"id":"res-up","url":"`+target.URL+`/up","timeout_ms":1500,"warning_threshold_ms":500}`, "res-up", true, "UP")
+	registerAndCheck(t, env, `{"id":"res-deg","url":"`+target.URL+`/deg","timeout_ms":1500,"warning_threshold_ms":40}`, "res-deg", true, "DEGRADED")
+	registerAndCheck(t, env, `{"id":"res-down","url":"`+target.URL+`/down","timeout_ms":1500,"warning_threshold_ms":500}`, "res-down", true, "DOWN")
+	registerAndCheck(t, env, `{"id":"res-new","url":"`+target.URL+`/up"}`, "res-new", false, "")
+
+	hitsBefore := hits.Load()
+	stdoutBefore := env.stdout.String()
+
+	assertFiltered := func(path string, wantIDs []string) {
+		t.Helper()
+		code, hdr, body := env.req(t, http.MethodGet, path, "")
+		if code != http.StatusOK {
+			t.Fatalf("[BDD-ADD-001/REQ-ADD-001] GET %s status = %d, want 200 (body=%q)", path, code, string(body))
+		}
+		if ct := hdr.Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+			t.Errorf("[BDD-ADD-001] GET %s Content-Type = %q, want application/json", path, ct)
+		}
+		arr := env.assertMatchesOpenAPISchema(t, listSchema, body, "BDD-ADD-001:"+path).([]any)
+		if len(arr) != len(wantIDs) {
+			t.Fatalf("[BDD-ADD-001] GET %s returned %d items, want %v (body=%s)", path, len(arr), wantIDs, string(body))
+		}
+		for i, wantID := range wantIDs {
+			item := arr[i].(map[string]any)
+			if item["id"] != wantID {
+				t.Errorf("[BDD-ADD-001] GET %s item[%d].id = %v, want %q", path, i, item["id"], wantID)
+			}
+		}
+	}
+
+	assertFiltered("/api/v1/resources?status=DOWN", []string{"res-down"})
+	assertFiltered("/api/v1/resources?status=UP", []string{"res-up"})
+	assertFiltered("/api/v1/resources?status=DEGRADED", []string{"res-deg"})
+	assertFiltered("/api/v1/resources", []string{"res-deg", "res-down", "res-new", "res-up"})
+
+	if hits.Load() != hitsBefore {
+		t.Errorf("[AC-ADD-003.3] GET /api/v1/resources?status=... triggered %d extra HTTP probes, want 0", hits.Load()-hitsBefore)
+	}
+	if env.stdout.String() != stdoutBefore {
+		t.Errorf("[AC-ADD-003.3] GET /api/v1/resources?status=... appended to stdout")
+	}
+}
+
+// TC-CTR-ADD-002 (BDD-ADD-002, NEG-ADD-001, NEG-ADD-002, REQ-ADD-002, REQ-ADD-004, REQ-API-005):
+// Невалідні query-параметри для GET /api/v1/resources та GET /api/v1/summary повертають
+// 400 Bad Request + ErrorResponse (VALIDATION_ERROR) без витоку деталей Go і логуються як WARN api.validation.failed.
+func TestContract_BDD_ADD002_NEG_ADD001_NEG_ADD002_ValidationErrorsAndLogs(t *testing.T) {
+	env := newAPIRuntimeEnv(t, false)
+	errorSchema := getMap(t, env.spec, "components", "schemas", "ErrorResponse")
+
+	cases := []struct {
+		id                 string
+		path               string
+		wantField          string
+		forbidStatusUnsup  bool
+		forbidStatusDetail bool
+	}{
+		{"NEG-ADD-001-pending", "/api/v1/resources?status=PENDING", "status", true, false},
+		{"NEG-ADD-001-lowercase", "/api/v1/resources?status=up", "status", true, false},
+		{"NEG-ADD-001-empty", "/api/v1/resources?status=", "status", true, false},
+		{"NEG-ADD-001-duplicate", "/api/v1/resources?status=UP&status=DOWN", "status", true, false},
+		{"NEG-ADD-001-extra-param", "/api/v1/resources?status=UP&foo=bar", "foo", false, true},
+		{"NEG-ADD-002-summary-status", "/api/v1/summary?status=UP", "status", false, false},
+		{"NEG-ADD-002-summary-foo", "/api/v1/summary?foo=bar", "foo", false, false},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.id, func(t *testing.T) {
+			code, hdr, body := env.req(t, http.MethodGet, tc.path, "")
+			if code != http.StatusBadRequest {
+				t.Fatalf("[%s/REQ-ADD-002] GET %s status = %d, want 400 (body=%q)", tc.id, tc.path, code, string(body))
+			}
+			if ct := hdr.Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+				t.Errorf("[%s] Content-Type = %q, want application/json", tc.id, ct)
+			}
+			assertNoGoInternalDetails(t, body, tc.id)
+			errObj := env.assertMatchesOpenAPISchema(t, errorSchema, body, tc.id).(map[string]any)
+			if errObj["code"] != "VALIDATION_ERROR" {
+				t.Errorf("[%s] code = %v, want VALIDATION_ERROR", tc.id, errObj["code"])
+			}
+
+			detailsRaw, ok := errObj["details"].([]any)
+			if !ok || len(detailsRaw) == 0 {
+				t.Fatalf("[%s/AC-ADD-002.1] expected non-empty details in ErrorResponse: %s", tc.id, string(body))
+			}
+			foundField := false
+			for _, item := range detailsRaw {
+				d := item.(map[string]any)
+				field, _ := d["field"].(string)
+				issue, _ := d["issue"].(string)
+				if field == tc.wantField && strings.TrimSpace(issue) != "" {
+					foundField = true
+				}
+				if tc.forbidStatusUnsup && field == "status" && strings.Contains(strings.ToLower(issue), "unsupported") {
+					t.Errorf("[%s/REQ-ADD-002] status is supported in ADD-001 and must not be rejected as %q", tc.id, issue)
+				}
+				if tc.forbidStatusDetail && field == "status" {
+					t.Errorf("[%s/REQ-ADD-002] valid status=UP must not appear in error details alongside unknown param foo: %s", tc.id, string(body))
+				}
+			}
+			if !foundField {
+				t.Errorf("[%s] details missing field %q: %s", tc.id, tc.wantField, string(body))
+			}
+		})
+	}
+
+	// Перевірка системного логера (AC-ADD-004.2, BDD-ADD-002): WARN api.validation.failed та чистий stdout.
+	warnValidation := 0
+	for _, line := range strings.Split(strings.TrimSpace(env.stderr.String()), "\n") {
+		if line == "" {
+			continue
+		}
+		var m map[string]any
+		if err := json.Unmarshal([]byte(line), &m); err != nil {
+			t.Fatalf("[AC-ADD-004.2] invalid stderr JSON log: %q", line)
+		}
+		if m["component"] == logger.ComponentAPI && m["event"] == logger.EventAPIValidationFailed && m["level"] == "WARN" {
+			warnValidation++
+		}
+	}
+	if warnValidation < len(cases) {
+		t.Errorf("[AC-ADD-004.2/BDD-ADD-002] WARN api.validation.failed count = %d, want >= %d", warnValidation, len(cases))
+	}
+	if env.stdout.String() != "" {
+		t.Errorf("[AC-ADD-004.2] validation errors wrote to stdout: %q", env.stdout.String())
+	}
+}
+
+// TC-CTR-ADD-003 (BDD-ADD-003, POS-ADD-002, REQ-ADD-003, REQ-ADD-004, AC-ADD-003.1..3, AC-ADD-004.2):
+// GET /api/v1/summary для змішаного стану (2 UP, 1 DEGRADED, 1 DOWN, 1 pending), перевірка інваріанта,
+// відсутності побічних ефектів (0 probe, 0 stdout) та динамічного оновлення після перевірки й видалення.
+func TestContract_BDD_ADD003_POS_ADD002_HealthSummaryMixedAndDynamic(t *testing.T) {
+	var hits atomic.Int64
+	mux := http.NewServeMux()
+	mux.HandleFunc("/up", func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(http.StatusOK)
+	})
+	mux.HandleFunc("/deg", func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		time.Sleep(100 * time.Millisecond)
+		w.WriteHeader(http.StatusOK)
+	})
+	mux.HandleFunc("/down", func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(http.StatusInternalServerError)
+	})
+	target := httptest.NewServer(mux)
+	defer target.Close()
+
+	env := newAPIRuntimeEnv(t, false)
+	summarySchema := getMap(t, env.spec, "components", "schemas", "HealthSummary")
+
+	registerAndCheck(t, env, `{"id":"up-1","url":"`+target.URL+`/up","timeout_ms":1500,"warning_threshold_ms":500}`, "up-1", true, "UP")
+	registerAndCheck(t, env, `{"id":"up-2","url":"`+target.URL+`/up","timeout_ms":1500,"warning_threshold_ms":500}`, "up-2", true, "UP")
+	registerAndCheck(t, env, `{"id":"deg-1","url":"`+target.URL+`/deg","timeout_ms":1500,"warning_threshold_ms":40}`, "deg-1", true, "DEGRADED")
+	registerAndCheck(t, env, `{"id":"down-1","url":"`+target.URL+`/down","timeout_ms":1500,"warning_threshold_ms":500}`, "down-1", true, "DOWN")
+	registerAndCheck(t, env, `{"id":"pend-1","url":"`+target.URL+`/up","timeout_ms":1500,"warning_threshold_ms":500}`, "pend-1", false, "")
+
+	assertSummary := func(label string, wantTotal, wantUp, wantDeg, wantDown, wantPend float64) {
+		t.Helper()
+		hitsBefore := hits.Load()
+		stdoutBefore := env.stdout.String()
+
+		code, hdr, body := env.req(t, http.MethodGet, "/api/v1/summary", "")
+		if code != http.StatusOK {
+			t.Fatalf("[%s/REQ-ADD-003] GET /api/v1/summary status = %d, want 200 (body=%q)", label, code, string(body))
+		}
+		if ct := hdr.Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+			t.Errorf("[%s] Content-Type = %q, want application/json", label, ct)
+		}
+		obj := env.assertMatchesOpenAPISchema(t, summarySchema, body, label).(map[string]any)
+		if obj["total"] != wantTotal || obj["up"] != wantUp || obj["degraded"] != wantDeg || obj["down"] != wantDown || obj["pending"] != wantPend {
+			t.Fatalf("[%s] HealthSummary = %s, want {total:%.0f,up:%.0f,degraded:%.0f,down:%.0f,pending:%.0f}",
+				label, string(body), wantTotal, wantUp, wantDeg, wantDown, wantPend)
+		}
+		if hits.Load() != hitsBefore {
+			t.Errorf("[%s/AC-ADD-003.3] GET /api/v1/summary triggered %d HTTP probes, want 0", label, hits.Load()-hitsBefore)
+		}
+		if env.stdout.String() != stdoutBefore {
+			t.Errorf("[%s/AC-ADD-003.3] GET /api/v1/summary wrote to stdout", label)
+		}
+	}
+
+	// 1. Змішаний зріз: {total:5, up:2, degraded:1, down:1, pending:1}.
+	assertSummary("BDD-ADD-003.mixed", 5, 2, 1, 1, 1)
+
+	// 2. Перевірка pending -> UP та видалення down-1 -> {total:4, up:3, degraded:1, down:0, pending:0}.
+	code, _, body := env.req(t, http.MethodPost, "/api/v1/resources/pend-1/checks", "")
+	if code != http.StatusOK {
+		t.Fatalf("POST pend-1/checks status = %d, want 200 (body=%q)", code, string(body))
+	}
+	code, _, body = env.req(t, http.MethodDelete, "/api/v1/resources/down-1", "")
+	if code != http.StatusNoContent {
+		t.Fatalf("DELETE down-1 status = %d, want 204 (body=%q)", code, string(body))
+	}
+	assertSummary("BDD-ADD-003.updated", 4, 3, 1, 0, 0)
+
+	// Системний логер зафіксував запити до /api/v1/summary (AC-ADD-004.2).
+	summaryRespLogs := 0
+	for _, line := range strings.Split(strings.TrimSpace(env.stderr.String()), "\n") {
+		if line == "" {
+			continue
+		}
+		var m map[string]any
+		if err := json.Unmarshal([]byte(line), &m); err != nil {
+			t.Fatalf("[AC-ADD-004.2] invalid stderr JSON log: %q", line)
+		}
+		if m["component"] == logger.ComponentAPI && m["event"] == logger.EventAPIResponse && m["path"] == "/api/v1/summary" && m["status_code"] == float64(200) {
+			summaryRespLogs++
+		}
+	}
+	if summaryRespLogs < 2 {
+		t.Errorf("[AC-ADD-004.2] expected >= 2 api.response 200 logs for /api/v1/summary, got %d", summaryRespLogs)
+	}
+}
+
+// TC-CTR-ADD-004 (BDD-ADD-004, POS-ADD-003, REQ-ADD-001, REQ-ADD-003, AC-ADD-001.3, AC-ADD-003.2):
+// Порожній результат фільтрації ([], не null) та порожній агрегований зріз ({0,0,0,0,0}).
+func TestContract_BDD_ADD004_POS_ADD003_EmptyFilterAndEmptySummary(t *testing.T) {
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer target.Close()
+
+	env := newAPIRuntimeEnv(t, false)
+	listSchema := getMap(t, env.spec, "paths", "/api/v1/resources", "get", "responses", "200", "content", "application/json", "schema")
+	summarySchema := getMap(t, env.spec, "components", "schemas", "HealthSummary")
+
+	// 1. Порожній store: GET /api/v1/resources?status=DEGRADED -> 200 "[]".
+	code, _, body := env.req(t, http.MethodGet, "/api/v1/resources?status=DEGRADED", "")
+	if code != http.StatusOK {
+		t.Fatalf("[BDD-ADD-004/REQ-ADD-001] empty filtered GET status = %d, want 200 (body=%q)", code, string(body))
+	}
+	if strings.TrimSpace(string(body)) != "[]" {
+		t.Fatalf("[BDD-ADD-004/AC-ADD-001.3] empty filtered body = %q, want []", string(body))
+	}
+	env.assertMatchesOpenAPISchema(t, listSchema, body, "BDD-ADD-004.emptyFilter")
+
+	// 2. Порожній store: GET /api/v1/summary -> 200 {0,0,0,0,0}.
+	code, _, body = env.req(t, http.MethodGet, "/api/v1/summary", "")
+	if code != http.StatusOK {
+		t.Fatalf("[BDD-ADD-004/REQ-ADD-003] empty GET /api/v1/summary status = %d, want 200 (body=%q)", code, string(body))
+	}
+	sumObj := env.assertMatchesOpenAPISchema(t, summarySchema, body, "BDD-ADD-004.emptySummary").(map[string]any)
+	for _, k := range []string{"total", "up", "degraded", "down", "pending"} {
+		if sumObj[k] != float64(0) {
+			t.Errorf("[BDD-ADD-004/AC-ADD-003.2] empty summary.%s = %v, want 0", k, sumObj[k])
+		}
+	}
+
+	// 3. Непорожній store (усі ресурси UP): GET /api/v1/resources?status=DEGRADED -> 200 "[]".
+	registerAndCheck(t, env, `{"id":"only-up","url":"`+target.URL+`"}`, "only-up", true, "UP")
+	code, _, body = env.req(t, http.MethodGet, "/api/v1/resources?status=DEGRADED", "")
+	if code != http.StatusOK {
+		t.Fatalf("[BDD-ADD-004/REQ-ADD-001] no-match filtered GET status = %d, want 200 (body=%q)", code, string(body))
+	}
+	if strings.TrimSpace(string(body)) != "[]" {
+		t.Fatalf("[BDD-ADD-004/AC-ADD-001.3] no-match filtered body = %q, want []", string(body))
+	}
+}
