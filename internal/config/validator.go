@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/Roma363/gouptime-pis/internal/domain"
@@ -12,19 +14,24 @@ import (
 
 // ConfigError — структурована помилка конфігурації (глосарій SRS: ConfigError).
 //
-// Index — індекс ресурсу в масиві resources (-1 для помилок рівня файлу/документа);
+// Index — індекс ресурсу в масиві resources (-1 для помилок рівня файлу/документа або API);
 // Field — JSON-назва поля, що порушує інваріант ("" для помилок рівня файлу/документа);
-// Reason — людиночитаний опис порушення.
+// Reason — людиночитаний опис порушення;
+// Invariant — true, коли порушено доменний міжпольовий інваріант (warning_threshold_ms >= timeout_ms).
 type ConfigError struct {
-	Index  int
-	Field  string
-	Reason string
+	Index     int
+	Field     string
+	Reason    string
+	Invariant bool
 }
 
 // Error реалізує інтерфейс error.
 func (e *ConfigError) Error() string {
 	if e.Field == "" {
 		return fmt.Sprintf("config error: %s", e.Reason)
+	}
+	if e.Index < 0 {
+		return fmt.Sprintf("config error: %s: %s", e.Field, e.Reason)
 	}
 	return fmt.Sprintf("config error: resources[%d].%s: %s", e.Index, e.Field, e.Reason)
 }
@@ -44,6 +51,35 @@ func isJSONNull(raw json.RawMessage) bool {
 	return bytes.Equal(bytes.TrimSpace(raw), []byte("null"))
 }
 
+// ParseResource розбирає та валідує JSON одного ресурсу (спільні правила для
+// config.json і POST /api/v1/resources: REQ-F-002..006, REQ-API-002, RISK-013).
+func ParseResource(data []byte) (domain.Resource, error) {
+	if len(bytes.TrimSpace(data)) == 0 {
+		return domain.Resource{}, &ConfigError{
+			Index:  -1,
+			Reason: "request body must not be empty",
+		}
+	}
+
+	dec := json.NewDecoder(bytes.NewReader(data))
+	var raw json.RawMessage
+	if err := dec.Decode(&raw); err != nil {
+		return domain.Resource{}, &ConfigError{
+			Index:  -1,
+			Reason: "invalid JSON payload",
+		}
+	}
+	var trailing any
+	if err := dec.Decode(&trailing); err != io.EOF {
+		return domain.Resource{}, &ConfigError{
+			Index:  -1,
+			Reason: "unexpected trailing data after JSON object",
+		}
+	}
+
+	return parseAndValidateResource(-1, raw, nil)
+}
+
 func parseAndValidateResource(index int, rawItem json.RawMessage, seenIDs map[string]struct{}) (domain.Resource, error) {
 	if isJSONNull(rawItem) {
 		return domain.Resource{}, &ConfigError{
@@ -61,13 +97,18 @@ func parseAndValidateResource(index int, rawItem json.RawMessage, seenIDs map[st
 	}
 
 	// Заборона невідомих полів ресурсу (additionalProperties: false).
+	unknownKeys := make([]string, 0)
 	for k := range fields {
 		if _, ok := allowedResourceFields[k]; !ok {
-			return domain.Resource{}, &ConfigError{
-				Index:  index,
-				Field:  k,
-				Reason: "unknown field",
-			}
+			unknownKeys = append(unknownKeys, k)
+		}
+	}
+	if len(unknownKeys) > 0 {
+		slices.Sort(unknownKeys)
+		return domain.Resource{}, &ConfigError{
+			Index:  index,
+			Field:  unknownKeys[0],
+			Reason: "unknown field",
 		}
 	}
 
@@ -106,9 +147,10 @@ func parseAndValidateResource(index int, rawItem json.RawMessage, seenIDs map[st
 
 	if warningMs >= timeoutMs {
 		return domain.Resource{}, &ConfigError{
-			Index:  index,
-			Field:  "warning_threshold_ms",
-			Reason: fmt.Sprintf("must be less than timeout_ms (%d >= %d)", warningMs, timeoutMs),
+			Index:     index,
+			Field:     "warning_threshold_ms",
+			Reason:    fmt.Sprintf("must be strictly less than timeout_ms (%d >= %d)", warningMs, timeoutMs),
+			Invariant: true,
 		}
 	}
 

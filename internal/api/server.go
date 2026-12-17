@@ -28,8 +28,6 @@ type server struct {
 
 // NewHandler створює HTTP-обробник REST API /api/v1 для 6 операцій OpenAPI
 // (list, create, get, delete, runCheck, lastResult) із middleware логування й recovery.
-//
-// TDD RED stub: маршрути повертають 501 Not Implemented без реальної логіки.
 func NewHandler(
 	st store.ResourceStore,
 	sched ResourceScheduler,
@@ -56,5 +54,5 @@ func NewHandler(
 	mux.HandleFunc("POST /api/v1/resources/{id}/checks", s.handleRunResourceCheck)
 	mux.HandleFunc("GET /api/v1/resources/{id}/results", s.handleGetResourceLastResult)
 
-	return WithRecovery(log, WithLogging(log, mux))
+	return WithLogging(log, WithRecovery(log, mux))
 }

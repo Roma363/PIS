@@ -1,13 +1,13 @@
 // Package store реалізує потокобезпечне in-memory сховище ресурсів та останніх
 // результатів перевірок (REQ-F-003, REQ-NF-005, REQ-API-001..004; TASK-024/025).
-//
-// TDD RED stub: реальна логіка реалізується після схвалення TEST-GATE (API).
 package store
 
 import (
-	"errors"
+	"cmp"
 	"fmt"
 	"log/slog"
+	"slices"
+	"sync"
 
 	"github.com/Roma363/gouptime-pis/internal/domain"
 	"github.com/Roma363/gouptime-pis/internal/logger"
@@ -17,8 +17,6 @@ import (
 // завершеного результату перевірки (docs/api_design.md §3.1).
 // Обгортає domain.ErrNotFound для узгодженості з 404 RESOURCE_NOT_FOUND.
 var ErrResultNotFound = fmt.Errorf("%w: no check results yet", domain.ErrNotFound)
-
-var errNotImplemented = errors.New("store: not implemented (TDD RED stub)")
 
 // ResourceStore — контракт потокобезпечного in-memory сховища ресурсів і LastResult.
 type ResourceStore interface {
@@ -42,46 +40,126 @@ func WithLogger(l *slog.Logger) Option {
 	}
 }
 
-// MemoryStore — in-memory реалізація ResourceStore (TDD RED stub).
+// MemoryStore — потокобезпечна in-memory реалізація ResourceStore без збереження на диск.
 type MemoryStore struct {
-	log *slog.Logger
+	mu        sync.RWMutex
+	resources map[string]domain.Resource
+	results   map[string]domain.CheckResult
+	log       *slog.Logger
 }
 
 // NewMemory створює новий екземпляр MemoryStore.
 func NewMemory(opts ...Option) *MemoryStore {
-	s := &MemoryStore{log: logger.Nop()}
+	s := &MemoryStore{
+		resources: make(map[string]domain.Resource),
+		results:   make(map[string]domain.CheckResult),
+		log:       logger.Nop(),
+	}
 	for _, o := range opts {
 		o(s)
 	}
 	return s
 }
 
-// List повертає копії всіх зареєстрованих ресурсів (TDD RED stub).
+// List повертає відсортовані копії всіх зареєстрованих ресурсів (не-nil слайс).
 func (s *MemoryStore) List() []domain.Resource {
+	s.mu.RLock()
+	out := make([]domain.Resource, 0, len(s.resources))
+	for _, r := range s.resources {
+		out = append(out, r)
+	}
+	s.mu.RUnlock()
+
+	slices.SortFunc(out, func(a, b domain.Resource) int {
+		return cmp.Compare(a.ID, b.ID)
+	})
+	return out
+}
+
+// Get повертає копію ресурсу за ідентифікатором або domain.ErrNotFound.
+func (s *MemoryStore) Get(id string) (domain.Resource, error) {
+	s.mu.RLock()
+	r, ok := s.resources[id]
+	s.mu.RUnlock()
+	if !ok {
+		return domain.Resource{}, fmt.Errorf("%w: %s", domain.ErrNotFound, id)
+	}
+	return r, nil
+}
+
+// Create реєструє новий ресурс із перевіркою унікальності id (REQ-F-003).
+func (s *MemoryStore) Create(r domain.Resource) error {
+	s.mu.Lock()
+	if _, exists := s.resources[r.ID]; exists {
+		s.mu.Unlock()
+		return fmt.Errorf("%w: %s", domain.ErrDuplicateID, r.ID)
+	}
+	s.resources[r.ID] = r
+	s.mu.Unlock()
+
+	logger.Event(s.log, slog.LevelInfo, logger.ComponentStore, logger.EventStoreResourceCreated,
+		"id", r.ID,
+		"url", r.URL,
+		"interval_seconds", r.IntervalSeconds,
+		"timeout_ms", r.TimeoutMs,
+		"warning_threshold_ms", r.WarningThresholdMs,
+	)
 	return nil
 }
 
-// Get повертає ресурс за ідентифікатором (TDD RED stub).
-func (s *MemoryStore) Get(id string) (domain.Resource, error) {
-	return domain.Resource{}, errNotImplemented
-}
-
-// Create реєструє новий ресурс із перевіркою унікальності id (TDD RED stub).
-func (s *MemoryStore) Create(r domain.Resource) error {
-	return errNotImplemented
-}
-
-// Delete видаляє ресурс та його останній результат із пам'яті (TDD RED stub).
+// Delete видаляє ресурс та його останній результат із пам'яті (REQ-API-003, REQ-NF-005).
 func (s *MemoryStore) Delete(id string) error {
-	return errNotImplemented
+	s.mu.Lock()
+	if _, exists := s.resources[id]; !exists {
+		s.mu.Unlock()
+		return fmt.Errorf("%w: %s", domain.ErrNotFound, id)
+	}
+	delete(s.resources, id)
+	delete(s.results, id)
+	s.mu.Unlock()
+
+	logger.Event(s.log, slog.LevelInfo, logger.ComponentStore, logger.EventStoreResourceDeleted,
+		"id", id,
+	)
+	return nil
 }
 
-// SaveResult оновлює останній результат перевірки ресурсу в пам'яті (TDD RED stub).
-func (s *MemoryStore) SaveResult(res domain.CheckResult) {}
+// SaveResult оновлює останній результат перевірки для наявного в пам'яті ресурсу.
+// Якщо ресурс уже видалено або не зареєстровано, запис-сирота не створюється.
+func (s *MemoryStore) SaveResult(res domain.CheckResult) {
+	res.Timestamp = res.Timestamp.UTC()
 
-// LastResult повертає останній результат перевірки ресурсу (TDD RED stub).
+	s.mu.Lock()
+	if _, exists := s.resources[res.ID]; !exists {
+		s.mu.Unlock()
+		return
+	}
+	s.results[res.ID] = res
+	s.mu.Unlock()
+
+	logger.Event(s.log, slog.LevelInfo, logger.ComponentStore, logger.EventStoreResultUpdated,
+		"id", res.ID,
+		"status", string(res.Status),
+		"http_code", res.HTTPCode,
+		"latency_ms", res.LatencyMs,
+	)
+}
+
+// LastResult повертає останній результат перевірки ресурсу.
+// Повертає domain.ErrNotFound, якщо ресурсу немає, або ErrResultNotFound, якщо
+// ресурс існує, але ще не має жодного завершеного результату.
 func (s *MemoryStore) LastResult(id string) (domain.CheckResult, error) {
-	return domain.CheckResult{}, errNotImplemented
+	s.mu.RLock()
+	if _, exists := s.resources[id]; !exists {
+		s.mu.RUnlock()
+		return domain.CheckResult{}, fmt.Errorf("%w: %s", domain.ErrNotFound, id)
+	}
+	res, ok := s.results[id]
+	s.mu.RUnlock()
+	if !ok {
+		return domain.CheckResult{}, fmt.Errorf("%w: %s", ErrResultNotFound, id)
+	}
+	return res, nil
 }
 
 var _ ResourceStore = (*MemoryStore)(nil)
