@@ -1,0 +1,10 @@
+
+⚠️ Warning: failed to satisfy expected node version. Expected: ">=22.13.0", Current "v18.19.1"
+
+No configurations were provided -- using built in recommended configuration by default.
+
+validating spec/openapi.yaml...
+spec/openapi.yaml: validated in 99ms
+
+Woohoo! Your API description is valid. 🎉
+
