@@ -6,6 +6,7 @@ package scheduler
 import (
 	"context"
 	"log/slog"
+	"sync"
 	"time"
 
 	"github.com/Roma363/gouptime-pis/internal/domain"
@@ -19,13 +20,21 @@ type Option func(*Scheduler)
 
 // WithLogger задає системний логер (scheduler.worker.started / stopped / shutdown.complete).
 func WithLogger(l *slog.Logger) Option {
-	return func(s *Scheduler) { s.log = l }
+	return func(s *Scheduler) {
+		if l != nil {
+			s.log = l
+		}
+	}
 }
 
 // WithIntervalUnit задає одиницю виміру interval_seconds (production: time.Second).
 // Тестовий шов для прискорення тестів без зміни доменної моделі.
 func WithIntervalUnit(d time.Duration) Option {
-	return func(s *Scheduler) { s.unit = d }
+	return func(s *Scheduler) {
+		if d > 0 {
+			s.unit = d
+		}
+	}
 }
 
 // Scheduler — планувальник незалежних періодичних перевірок.
@@ -34,11 +43,23 @@ type Scheduler struct {
 	reporter reporter.Reporter
 	log      *slog.Logger
 	unit     time.Duration
+
+	mu           sync.Mutex
+	baseCtx      context.Context
+	workers      map[string]context.CancelFunc
+	wg           sync.WaitGroup
+	shutdownOnce sync.Once
 }
 
 // New створює Scheduler.
 func New(p probe.Prober, r reporter.Reporter, opts ...Option) *Scheduler {
-	s := &Scheduler{prober: p, reporter: r, log: logger.Nop(), unit: time.Second}
+	s := &Scheduler{
+		prober:   p,
+		reporter: r,
+		log:      logger.Nop(),
+		unit:     time.Second,
+		workers:  make(map[string]context.CancelFunc),
+	}
 	for _, o := range opts {
 		o(s)
 	}
@@ -47,27 +68,104 @@ func New(p probe.Prober, r reporter.Reporter, opts ...Option) *Scheduler {
 
 // Start запускає по одній горутині на кожен ресурс. Скасування ctx негайно
 // скасовує активні перевірки й припиняє планування нових.
-//
-// TDD RED stub: реалізація після HUMAN TEST-GATE (TASK-017/TASK-019).
 func (s *Scheduler) Start(ctx context.Context, initial []domain.Resource) {
-	_, _ = ctx, initial
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.baseCtx = ctx
+	for _, r := range initial {
+		s.startWorkerLocked(r)
+	}
 }
 
 // AddResource динамічно запускає воркер для нового ресурсу.
-//
-// TDD RED stub.
 func (s *Scheduler) AddResource(r domain.Resource) {
-	_ = r
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.baseCtx == nil || s.baseCtx.Err() != nil {
+		return
+	}
+	if prevCancel, exists := s.workers[r.ID]; exists {
+		prevCancel()
+		delete(s.workers, r.ID)
+	}
+	s.startWorkerLocked(r)
 }
 
 // RemoveResource зупиняє воркер лише вказаного ресурсу.
-//
-// TDD RED stub.
 func (s *Scheduler) RemoveResource(id string) {
-	_ = id
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if cancel, exists := s.workers[id]; exists {
+		cancel()
+		delete(s.workers, id)
+	}
 }
 
 // Wait блокується до завершення всіх воркерів після скасування контексту.
-//
-// TDD RED stub.
-func (s *Scheduler) Wait() {}
+func (s *Scheduler) Wait() {
+	s.wg.Wait()
+	s.shutdownOnce.Do(func() {
+		logger.Event(s.log, slog.LevelInfo, logger.ComponentScheduler, logger.EventSchedulerShutdownDone)
+	})
+}
+
+func (s *Scheduler) startWorkerLocked(r domain.Resource) {
+	wCtx, wCancel := context.WithCancel(s.baseCtx)
+	s.workers[r.ID] = wCancel
+	s.wg.Add(1)
+	go s.runWorker(wCtx, r, wCancel)
+}
+
+func (s *Scheduler) runWorker(ctx context.Context, r domain.Resource, cancel context.CancelFunc) {
+	defer s.wg.Done()
+	defer cancel()
+
+	logger.Event(s.log, slog.LevelInfo, logger.ComponentScheduler, logger.EventSchedulerWorkerStarted,
+		"id", r.ID, "url", r.URL, "interval_seconds", r.IntervalSeconds)
+	defer logger.Event(s.log, slog.LevelInfo, logger.ComponentScheduler, logger.EventSchedulerWorkerStopped,
+		"id", r.ID)
+
+	interval := time.Duration(r.IntervalSeconds) * s.unit
+	if interval <= 0 {
+		interval = s.unit
+	}
+
+	runCheck := func() bool {
+		if ctx.Err() != nil {
+			return false
+		}
+		res := s.prober.Check(ctx, r)
+		// Якщо контекст скасовано під час активної перевірки і перевірка
+		// завершилася скасуванням без HTTP-відповіді — не емітимо фіктивний DOWN.
+		if ctx.Err() != nil && res.HTTPCode == 0 && res.Error != "" {
+			return false
+		}
+		if err := s.reporter.Report(res); err != nil {
+			logger.Event(s.log, slog.LevelError, logger.ComponentReporter, "reporter.write.failed",
+				"id", r.ID, "error", err.Error())
+		}
+		return true
+	}
+
+	// Початкова перевірка одразу при старті воркера.
+	if !runCheck() {
+		return
+	}
+
+	ticker := time.NewTicker(interval)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			if !runCheck() {
+				return
+			}
+		}
+	}
+}

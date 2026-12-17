@@ -4,8 +4,12 @@
 package logger
 
 import (
+	"context"
 	"io"
 	"log/slog"
+	"os"
+	"sync"
+	"time"
 )
 
 // Назви компонентів (ключ "component").
@@ -44,21 +48,77 @@ type Config struct {
 	Level    slog.Level
 }
 
+// syncWriter серіалізує конкурентні записи в базовий io.Writer (stderr/файл).
+type syncWriter struct {
+	mu sync.Mutex
+	w  io.Writer
+}
+
+func (s *syncWriter) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.w.Write(p)
+}
+
 // New створює JSON-логер, що пише в cfg.Stderr та (опційно) у cfg.FilePath.
 // Кожен запис містить щонайменше: time (RFC3339, UTC), level, msg, component, event.
 // Повертає функцію закриття лог-файлу.
-//
-// TDD RED stub: реалізація після HUMAN TEST-GATE (TASK-023).
 func New(cfg Config) (*slog.Logger, func() error, error) {
-	_ = cfg
-	return Nop(), func() error { return nil }, nil
+	stderr := cfg.Stderr
+	if stderr == nil {
+		stderr = os.Stderr
+	}
+
+	var (
+		file   *os.File
+		writer io.Writer = stderr
+	)
+
+	if cfg.FilePath != "" {
+		f, err := os.OpenFile(cfg.FilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+		if err != nil {
+			return nil, nil, err
+		}
+		file = f
+		writer = io.MultiWriter(stderr, file)
+	}
+
+	sw := &syncWriter{w: writer}
+	handler := slog.NewJSONHandler(sw, &slog.HandlerOptions{
+		Level: cfg.Level,
+		ReplaceAttr: func(groups []string, a slog.Attr) slog.Attr {
+			if len(groups) == 0 && a.Key == slog.TimeKey {
+				if t, ok := a.Value.Any().(time.Time); ok {
+					return slog.Time(slog.TimeKey, t.UTC())
+				}
+			}
+			return a
+		},
+	})
+
+	var closeOnce sync.Once
+	var closeErr error
+	closeFn := func() error {
+		closeOnce.Do(func() {
+			if file != nil {
+				closeErr = file.Close()
+			}
+		})
+		return closeErr
+	}
+
+	return slog.New(handler), closeFn, nil
 }
 
 // Event записує структуровану подію з обов'язковими ключами component та event.
-//
-// TDD RED stub: реалізація після HUMAN TEST-GATE (TASK-023).
 func Event(l *slog.Logger, level slog.Level, component, event string, args ...any) {
-	_, _, _, _, _ = l, level, component, event, args
+	if l == nil {
+		return
+	}
+	attrs := make([]any, 0, len(args)+4)
+	attrs = append(attrs, "component", component, "event", event)
+	attrs = append(attrs, args...)
+	l.Log(context.Background(), level, event, attrs...)
 }
 
 // Nop повертає логер, що відкидає всі записи (для тестів і дефолтів).

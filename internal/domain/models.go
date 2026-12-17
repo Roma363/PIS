@@ -56,6 +56,4 @@ var (
 	ErrDuplicateID = errors.New("duplicate resource id")
 	// ErrNotFound — ресурс не знайдено.
 	ErrNotFound = errors.New("resource not found")
-	// ErrNotImplemented — маркер заглушки RED-фази TDD. Має зникнути після Green.
-	ErrNotImplemented = errors.New("not implemented (TDD RED stub)")
 )

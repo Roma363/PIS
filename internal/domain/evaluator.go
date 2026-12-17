@@ -8,9 +8,18 @@ package domain
 //   - latencyMs — виміряна затримка в мілісекундах;
 //   - warningThresholdMs, timeoutMs — пороги ресурсу;
 //   - checkErr — мережева помилка / тайм-аут / помилка редиректу (nil, якщо відповідь отримано).
-//
-// TDD RED stub: бізнес-логіку буде реалізовано після HUMAN TEST-GATE (TASK-006/TASK-008).
 func EvaluateStatus(httpCode int, latencyMs int64, warningThresholdMs, timeoutMs int, checkErr error) AvailabilityStatus {
-	_, _, _, _, _ = httpCode, latencyMs, warningThresholdMs, timeoutMs, checkErr
-	return ""
+	if checkErr != nil {
+		return StatusDown
+	}
+	if httpCode < 200 || httpCode >= 400 {
+		return StatusDown
+	}
+	if latencyMs > int64(timeoutMs) {
+		return StatusDown
+	}
+	if latencyMs > int64(warningThresholdMs) {
+		return StatusDegraded
+	}
+	return StatusUp
 }

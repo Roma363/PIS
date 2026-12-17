@@ -3,8 +3,10 @@
 package reporter
 
 import (
+	"encoding/json"
 	"io"
 	"os"
+	"sync"
 
 	"github.com/Roma363/gouptime-pis/internal/domain"
 )
@@ -16,7 +18,8 @@ type Reporter interface {
 
 // JSONLReporter — потокобезпечний JSONL-writer.
 type JSONLReporter struct {
-	w io.Writer
+	mu sync.Mutex
+	w  io.Writer
 }
 
 // NewJSONL створює репортер, що пише у w.
@@ -31,11 +34,18 @@ func NewStdout() *JSONLReporter {
 
 // Report серіалізує res як один JSON-рядок (7 полів, timestamp у RFC3339 UTC "Z")
 // і записує його атомарно щодо інших викликів Report.
-//
-// TDD RED stub: реалізація після HUMAN TEST-GATE (TASK-015).
 func (r *JSONLReporter) Report(res domain.CheckResult) error {
-	_ = res
-	return nil
+	res.Timestamp = res.Timestamp.UTC()
+	payload, err := json.Marshal(res)
+	if err != nil {
+		return err
+	}
+	payload = append(payload, '\n')
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	_, err = r.w.Write(payload)
+	return err
 }
 
 var _ Reporter = (*JSONLReporter)(nil)
