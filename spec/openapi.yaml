@@ -1,10 +1,10 @@
 openapi: 3.0.3
 info:
   title: GoUptime Management & Observation API
-  version: 1.0.0
+  version: 1.1.0
   description: |
     Формальний контракт REST API мікросервісу моніторингу доступності HTTP/HTTPS-ресурсів **GoUptime**.
-    Спроєктовано за методологією Specification-Driven Development (SDD, API-First) на основі затвердженої специфікації `spec/srs.md` (включно з Розділом 7 «Адендум: Програмний інтерфейс REST API»).
+    Спроєктовано за методологією Specification-Driven Development (SDD, API-First) на основі затвердженої специфікації `spec/srs.md` (включно з Розділом 7 «Адендум: Програмний інтерфейс REST API») та адендуму `spec/addendum_001.md` (Варіант B: фільтрація ресурсів за статусом та агрегований зріз `HealthSummary`).
     
     Архітектурні обмеження:
     - Оперативний стан зберігається виключно в пам'яті процесу (`REQ-NF-001`, `REQ-NF-005`).
@@ -25,6 +25,8 @@ tags:
     description: Керування конфігурацією HTTP/HTTPS-ресурсів в оперативній пам'яті
   - name: Checks
     description: Ініціація синхронних перевірок та отримання результатів моніторингу
+  - name: Summary
+    description: Агрегована статистика станів доступності ресурсів в оперативній пам'яті
 
 security: []
 
@@ -34,15 +36,25 @@ paths:
       tags:
         - Resources
       summary: Отримати список зареєстрованих ресурсів
-      description: Повертає масив усіх активних ресурсів моніторингу, що зберігаються в оперативній пам'яті сервісу.
+      description: |
+        Повертає масив активних ресурсів моніторингу, що зберігаються в оперативній пам'яті сервісу (`REQ-API-001`), відсортований за `id` за зростанням.
+        За наявності необов'язкового query-параметра `status` (`UP`, `DEGRADED` або `DOWN`, регістрозалежно) повертає лише ті ресурси, останній збережений `CheckResult` яких має відповідний статус (`REQ-ADD-001`). Ресурси без завершеної перевірки (`pending`) не включаються у відфільтрований список.
+        Невалідні значення `status`, повторні або невідомі query-параметри відхиляються з `400 Bad Request` (`REQ-ADD-002`).
       operationId: listResources
       x-srs-requirements:
         - REQ-API-001
+        - REQ-API-005
         - REQ-F-002
         - REQ-NF-005
+        - REQ-NF-007
+        - REQ-ADD-001
+        - REQ-ADD-002
+        - REQ-ADD-004
+      parameters:
+        - $ref: '#/components/parameters/ResourceStatusQueryParam'
       responses:
         '200':
-          description: Успішне отримання списку ресурсів
+          description: Успішне отримання списку ресурсів (усіх або відфільтрованих за останнім статусом)
           content:
             application/json:
               schema:
@@ -63,8 +75,19 @@ paths:
                       interval_seconds: 15
                       timeout_ms: 3000
                       warning_threshold_ms: 1000
+                FilteredByStatusDown:
+                  summary: Відфільтрований список ресурсів зі статусом DOWN (POS-ADD-001, BDD-ADD-001)
+                  value:
+                    - id: github-status
+                      url: https://www.githubstatus.com
+                      interval_seconds: 15
+                      timeout_ms: 3000
+                      warning_threshold_ms: 1000
+                EmptyFilteredList:
+                  summary: Порожній масив за відсутності ресурсів із запитаним статусом (POS-ADD-003, BDD-ADD-004)
+                  value: []
         '400':
-          description: Некоректні параметри запиту
+          description: Некоректне значення фільтра status, дублювання параметра або непідтримуваний query-параметр
           content:
             application/json:
               schema:
@@ -76,6 +99,24 @@ paths:
                     timestamp: '2026-10-31T19:00:00Z'
                     code: VALIDATION_ERROR
                     message: Invalid request parameters
+                InvalidStatusFilter:
+                  summary: Невалідне значення query-параметра status (NEG-ADD-001, BDD-ADD-002, REQ-ADD-002)
+                  value:
+                    timestamp: '2026-12-17T22:00:00Z'
+                    code: VALIDATION_ERROR
+                    message: Invalid status filter parameter
+                    details:
+                      - field: status
+                        issue: must be one of UP, DEGRADED, DOWN (REQ-ADD-002)
+                UnsupportedQueryParam:
+                  summary: Непідтримуваний query-параметр (NEG-ADD-001, REQ-ADD-002)
+                  value:
+                    timestamp: '2026-12-17T22:00:00Z'
+                    code: VALIDATION_ERROR
+                    message: Invalid request parameters
+                    details:
+                      - field: foo
+                        issue: unsupported query parameter
 
     post:
       tags:
@@ -364,6 +405,65 @@ paths:
         '404':
           $ref: '#/components/responses/ResourceNotFoundResponse'
 
+  /api/v1/summary:
+    get:
+      tags:
+        - Summary
+      summary: Отримати агрегований зріз доступності ресурсів
+      description: |
+        Повертає атомарний in-memory зріз станів усіх активних ресурсів (`HealthSummary`, `REQ-ADD-003`, `REQ-ADD-004`).
+        Лічильники завжди задовольняють інваріант `total == up + degraded + down + pending`, де `pending` — кількість зареєстрованих ресурсів без жодного завершеного `CheckResult`.
+        Операція є суто read-only, не ініціює HTTP-перевірок цільових ресурсів і не записує дані в `stdout`. Query-параметри не підтримуються (`REQ-ADD-002`).
+      operationId: getHealthSummary
+      x-srs-requirements:
+        - REQ-ADD-002
+        - REQ-ADD-003
+        - REQ-ADD-004
+        - REQ-API-005
+        - REQ-NF-001
+        - REQ-NF-005
+        - REQ-NF-007
+      responses:
+        '200':
+          description: Агрегований зріз доступності активних ресурсів у пам'яті
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthSummary'
+              examples:
+                MixedHealthSummary:
+                  summary: Зведений зріз для змішаного стану ресурсів (POS-ADD-002, BDD-ADD-003)
+                  value:
+                    total: 5
+                    up: 2
+                    degraded: 1
+                    down: 1
+                    pending: 1
+                EmptyHealthSummary:
+                  summary: Зведений зріз для порожнього сховища (POS-ADD-003, BDD-ADD-004)
+                  value:
+                    total: 0
+                    up: 0
+                    degraded: 0
+                    down: 0
+                    pending: 0
+        '400':
+          description: Передано непідтримувані query-параметри
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                UnsupportedSummaryQueryParam:
+                  summary: Заборонені query-параметри для /api/v1/summary (NEG-ADD-002, BDD-ADD-002, REQ-ADD-002)
+                  value:
+                    timestamp: '2026-12-17T22:00:00Z'
+                    code: VALIDATION_ERROR
+                    message: Invalid request parameters
+                    details:
+                      - field: status
+                        issue: unsupported query parameter
+
 components:
   parameters:
     ResourceIdParam:
@@ -375,6 +475,15 @@ components:
         type: string
         minLength: 1
       example: kpi-main
+
+    ResourceStatusQueryParam:
+      name: status
+      in: query
+      required: false
+      description: Необов'язковий регістрозалежний фільтр ресурсів за останнім відомим статусом доступності (`UP`, `DEGRADED`, `DOWN`; `REQ-ADD-001`, `REQ-ADD-002`)
+      schema:
+        $ref: '#/components/schemas/AvailabilityStatus'
+      example: DOWN
 
   responses:
     ResourceNotFoundResponse:
@@ -538,6 +647,50 @@ components:
           nullable: false
           description: Опис помилки тайм-ауту/мережі/редиректу або порожній рядок при успішній перевірці
           example: ''
+
+    HealthSummary:
+      type: object
+      description: |
+        Агрегований in-memory зріз станів усіх активних ресурсів (`REQ-ADD-003`, `REQ-ADD-004`).
+        Обов'язковий інваріант: `total == up + degraded + down + pending`.
+      required:
+        - total
+        - up
+        - degraded
+        - down
+        - pending
+      additionalProperties: false
+      properties:
+        total:
+          type: integer
+          minimum: 0
+          nullable: false
+          description: Загальна кількість активних ресурсів у пам'яті
+          example: 5
+        up:
+          type: integer
+          minimum: 0
+          nullable: false
+          description: Кількість ресурсів із останнім статусом UP
+          example: 2
+        degraded:
+          type: integer
+          minimum: 0
+          nullable: false
+          description: Кількість ресурсів із останнім статусом DEGRADED
+          example: 1
+        down:
+          type: integer
+          minimum: 0
+          nullable: false
+          description: Кількість ресурсів із останнім статусом DOWN
+          example: 1
+        pending:
+          type: integer
+          minimum: 0
+          nullable: false
+          description: Кількість активних ресурсів без жодного завершеного CheckResult у пам'яті
+          example: 1
 
     ErrorCode:
       type: string

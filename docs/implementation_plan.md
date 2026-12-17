@@ -10,8 +10,8 @@
 - Дати наведені як відносний графік від старту (`D1` — перший робочий день);
   конкретна календарна дата залежить від фактичної дати старту.
 - Оцінки не включають очікування між робочими сесіями та не додають
-  функціональності поза `../spec/srs.md` (включно з Розділом 7 «Адендум: Програмний інтерфейс REST API»).
-- Базова нумерація `TASK-001..TASK-021` (затверджена на `PLAN-GATE` у Лабораторній №3) збережена без змін; задачі `TASK-022..TASK-030` доповнюють план для покриття `REQ-API-001..005`, потокобезпечного `in-memory store`, системного логування (`stderr`/файл, окремо від JSONL у `stdout`) та координованого Graceful Shutdown HTTP-сервера.
+  функціональності поза `../spec/srs.md` (включно з Розділом 7 «Адендум: Програмний інтерфейс REST API») та затвердженим адендумом `../spec/addendum_001.md` (Варіант B).
+- Базова нумерація `TASK-001..TASK-021` (затверджена на `PLAN-GATE` у Лабораторній №3) збережена без змін; задачі `TASK-022..TASK-030` доповнюють план для покриття `REQ-API-001..005`, потокобезпечного `in-memory store`, системного логування (`stderr`/файл, окремо від JSONL у `stdout`) та координованого Graceful Shutdown HTTP-сервера; задачі `TASK-031..TASK-035` доповнюють план для керованого впровадження Адендуму `ADD-001` (`REQ-ADD-001..004`).
 
 ## 2. Оцінка тікетів
 
@@ -36,7 +36,7 @@
 | `TASK-017` | Feature | 6.0 | 0.0 | 6.0 | `TASK-015`, `TASK-016` |
 | `TASK-018` | Test | 3.0 | 0.0 | 3.0 | `TASK-009` |
 | `TASK-019` | Feature | 4.0 | 0.0 | 4.0 | `TASK-011`, `TASK-018` |
-| `TASK-020` | Gate | 2.0 | 3.0 | 5.0 | `TASK-003`, `TASK-006`, `TASK-008`, `TASK-013`, `TASK-015`, `TASK-017`, `TASK-019`, `TASK-028`, `TASK-030` |
+| `TASK-020` | Gate | 2.0 | 3.0 | 5.0 | `TASK-003`, `TASK-006`, `TASK-008`, `TASK-013`, `TASK-015`, `TASK-017`, `TASK-019`, `TASK-028`, `TASK-030`, `TASK-035` |
 | `TASK-021` | Documentation | 2.0 | 1.5 | 3.5 | `TASK-020` |
 | `TASK-022` | Test | 2.0 | 0.0 | 2.0 | `TASK-009` |
 | `TASK-023` | Feature | 2.5 | 0.0 | 2.5 | `TASK-022` |
@@ -47,11 +47,16 @@
 | `TASK-028` | Gate | 0.5 | 1.5 | 2.0 | `TASK-027` |
 | `TASK-029` | Test | 2.5 | 0.0 | 2.5 | `TASK-018`, `TASK-027` |
 | `TASK-030` | Feature | 3.0 | 0.0 | 3.0 | `TASK-019`, `TASK-028`, `TASK-029` |
-| **Разом** |  | **91.5** | **10.5** | **102.0** |  |
+| `TASK-031` | Documentation | 1.5 | 0.5 | 2.0 | `TASK-028` |
+| `TASK-032` | Gate | 0.0 | 0.5 | 0.5 | `TASK-031` |
+| `TASK-033` | Test | 2.0 | 0.0 | 2.0 | `TASK-032` |
+| `TASK-034` | Gate | 0.0 | 0.5 | 0.5 | `TASK-033` |
+| `TASK-035` | Feature | 2.5 | 0.0 | 2.5 | `TASK-034` |
+| **Разом** |  | **97.5** | **12.0** | **109.5** |  |
 
-Сумарний календарний час менший за 102 години, оскільки незалежні agent-задачі
-виконуються паралельно. Людське навантаження становить 10.5 годин і розподілене
-між контрольними точками (`TASK-002`, `TASK-009`, `TASK-028`, `TASK-020`) та прийманням документації.
+Сумарний календарний час менший за 109.5 годин, оскільки незалежні agent-задачі
+виконуються паралельно. Людське навантаження становить 12.0 годин і розподілене
+між контрольними точками (`TASK-002`, `TASK-009`, `TASK-028`, `TASK-032`, `TASK-034`, `TASK-020`) та прийманням документації.
 
 ### 2.1. Розшифрування додаткових задач `TASK-022..TASK-030` (REST API, Store, Логування, HTTP Shutdown)
 
@@ -66,6 +71,16 @@
 | `TASK-028` | Gate | Повторне приймання `API-GATE` на реальному Go REST API (підтвердження `REQ-API-001..005`, `POS-001..006`, `NEG-001..006` без послаблення `spec/openapi.yaml`). | `REQ-API-001..005` |
 | `TASK-029` | Test | Інтеграційні failing-тести запуску HTTP-сервера (`--addr` / `GOUPTIME_ADDR`, дефолт `127.0.0.1:8080`) та координованого Graceful Shutdown (`SIGINT`/`SIGTERM`) разом із scheduler. | `REQ-F-015`, `REQ-NF-001`, `REQ-NF-005`, `REQ-NF-006` |
 | `TASK-030` | Feature | Інтеграція HTTP-сервера REST API, системного логера, scheduler і координованого Graceful Shutdown у `cmd/gouptime`. | `REQ-F-015`, `REQ-NF-001`, `REQ-NF-005`, `REQ-NF-006` |
+
+### 2.2. Розшифрування задач адендуму `TASK-031..TASK-035` (`ADD-001` — Варіант B)
+
+| ID | Тип | Призначення | Пов'язані вимоги |
+|---|---|---|---|
+| `TASK-031` | Documentation | Оформлення адендуму `spec/addendum_001.md` (обґрунтування, межі Out-of-Scope, `REQ-ADD-001..004`, `AC-ADD-*`, `BDD-ADD-*`, Impact Analysis), оновлення `spec/openapi.yaml` (`v1.1.0`), `spec/traceability_matrix.md` та валідація Redocly CLI (`logs/openapi-validation.log`). | `REQ-ADD-001..004` |
+| `TASK-032` | Gate | `[STOP — HUMAN SPEC-ADDENDUM-GATE]` (`logs/spec-addendum-gate.md`) — людське затвердження адендуму `ADD-001` (`GO / REVISE`) та створення тікета `type:addendum` на GitHub. | `REQ-ADD-001..004` |
+| `TASK-033` | Test | RED-фаза адендуму: failing-тести `ListByStatus`, `Summary` і `-race` у `internal/store/memory_test.go`; HTTP/validation/logging тести у `internal/api/api_test.go`; контрактні тести `HealthSummary`, `ResourceStatusQueryParam`, `POS-ADD-001..003`, `NEG-ADD-001..002`, `BDD-ADD-001..004` у `tests/`. | `REQ-ADD-001..004`, `REQ-API-001`, `REQ-API-005` |
+| `TASK-034` | Gate | `[STOP — HUMAN TEST-GATE (Addendum)]` (`logs/test-gate-addendum.md`) — перевірка людиною failing-тестів адендуму на відповідність `spec/addendum_001.md` і `spec/openapi.yaml`. | `REQ-ADD-001..004` |
+| `TASK-035` | Feature | GREEN-фаза та рефакторинг адендуму: реалізація `HealthSummary` (`internal/domain`), потокобезпечних `ListByStatus` і `Summary` (`internal/store`), `GET /api/v1/resources?status=...` і `GET /api/v1/summary` (`internal/api`), повна регресія з `-race`, `go vet`, аналіз структурованих логів. | `REQ-ADD-001..004`, `REQ-API-001`, `REQ-API-005`, `REQ-NF-005`, `REQ-NF-007` |
 
 ## 3. Milestones
 
@@ -113,6 +128,15 @@
 - `TASK-024..025`: потокобезпечний `in-memory store` ресурсів і останніх результатів;
 - `TASK-026..028`: усі 6 REST-операцій `/api/v1`, єдина `ErrorResponse` (`POS-001..006`, `NEG-001..006`) та проходження `API-GATE` на реальному Go API;
 - `TASK-018..019`, `TASK-029..030`: запуск HTTP-сервера (`--addr`/`GOUPTIME_ADDR`, дефолт `127.0.0.1:8080`) і координований Graceful Shutdown за `SIGINT`/`SIGTERM` (скасування активних перевірок, зупинка scheduler і HTTP-сервера без запису стану на диск).
+
+### M6b — Кероване розширення за Адендумом `ADD-001` (Варіант B)
+
+**Тікети:** `TASK-031..035`.
+
+**Результат:**
+- `TASK-031..032`: оформлено `spec/addendum_001.md` (`REQ-ADD-001..004`), оновлено `spec/openapi.yaml` (`v1.1.0`, Redocly `exit 0`), `spec/traceability_matrix.md`, пройдено `SPEC-ADDENDUM-GATE` і створено тікет `type:addendum`;
+- `TASK-033..034`: написані та затверджені failing-тести адендуму (`POS-ADD-001..003`, `NEG-ADD-001..002`, `BDD-ADD-001..004`, `-race`);
+- `TASK-035`: реалізовано фільтрацію `GET /api/v1/resources?status=UP|DEGRADED|DOWN` та агрегований зріз `GET /api/v1/summary` (`HealthSummary`) без порушення Out-of-Scope і без регресії базових тестів.
 
 ### M7 — Інтеграційне приймання та документація
 
@@ -177,8 +201,9 @@ TASK-001
 - `TASK-002` блокує всю реалізацію. Його затримка переносить старт усіх
   наступних гілок.
 - `TASK-009` блокує весь HTTP-, logger-, store-, reporter-, scheduler-, REST API- і shutdown-шари.
-- `TASK-028` (повторний runtime `API-GATE`) блокує фінальну інтеграцію точки входу (`TASK-030`) та підсумкове приймання (`TASK-020`).
-- `TASK-020` є фінальним Gate: без проходження всіх залежностей `TASK-021`
+- `TASK-028` (повторний runtime `API-GATE`) блокує фінальну інтеграцію точки входу (`TASK-030`), перехід до адендуму (`TASK-031`) та підсумкове приймання (`TASK-020`).
+- `TASK-032` (`SPEC-ADDENDUM-GATE`) блокує написання тестів адендуму (`TASK-033`), а `TASK-034` (`TEST-GATE (Addendum)`) блокує реалізацію (`TASK-035`) і фінальний Gate (`TASK-020`).
+- `TASK-020` є фінальним Gate: без проходження всіх залежностей (включно з `TASK-035`) `TASK-021`
   не приймається.
 - Якщо тест після реалізації не проходить, відповідний `Feature` повертається
   в роботу агента; час людини на Gate не вважається витраченим на
