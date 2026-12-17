@@ -18,6 +18,8 @@ const (
 	ComponentProbe     = "probe"
 	ComponentReporter  = "reporter"
 	ComponentScheduler = "scheduler"
+	ComponentStore     = "store"
+	ComponentAPI       = "api"
 	ComponentLifecycle = "lifecycle"
 )
 
@@ -32,6 +34,13 @@ const (
 	EventSchedulerWorkerStarted  = "scheduler.worker.started"
 	EventSchedulerWorkerStopped  = "scheduler.worker.stopped"
 	EventSchedulerShutdownDone   = "scheduler.shutdown.complete"
+	EventStoreResourceCreated    = "store.resource.created"
+	EventStoreResourceDeleted    = "store.resource.deleted"
+	EventStoreResultUpdated      = "store.result.updated"
+	EventAPIRequest              = "api.request"
+	EventAPIResponse             = "api.response"
+	EventAPIValidationFailed     = "api.validation.failed"
+	EventAPIPanicRecovered       = "api.panic.recovered"
 	EventLifecycleStartup        = "lifecycle.startup"
 	EventLifecycleSignalReceived = "lifecycle.signal.received"
 	EventLifecycleShutdownDone   = "lifecycle.shutdown.complete"
