@@ -4,10 +4,8 @@
 package config
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 
 	"github.com/Roma363/gouptime-pis/internal/domain"
@@ -15,6 +13,10 @@ import (
 
 // DefaultPath — шлях до конфігурації за замовчуванням (REQ-F-001).
 const DefaultPath = "config.json"
+
+var allowedRootFields = map[string]struct{}{
+	"resources": {},
+}
 
 // LoadFile читає config.json з локального диску, застосовує дефолти та
 // виконує Fail-Fast валідацію. Будь-яка помилка задовольняє
@@ -33,58 +35,40 @@ func LoadFile(path string) ([]domain.Resource, error) {
 // Parse розбирає вміст config.json (строгий парсинг: missing vs null vs unknown),
 // застосовує дефолти (REQ-F-005) та валідує (REQ-F-002..006).
 func Parse(data []byte) ([]domain.Resource, error) {
-	if len(bytes.TrimSpace(data)) == 0 {
-		return nil, &ConfigError{
-			Index:  -1,
-			Reason: "config JSON is empty",
-		}
+	rawRoot, err := decodeSingleJSONValue(
+		data,
+		"config JSON is empty",
+		func(err error) string { return fmt.Sprintf("invalid config JSON: %v", err) },
+		"unexpected trailing data after config JSON object",
+	)
+	if err != nil {
+		return nil, err
 	}
 
-	dec := json.NewDecoder(bytes.NewReader(data))
-	var root map[string]json.RawMessage
-	if err := dec.Decode(&root); err != nil {
-		return nil, &ConfigError{
-			Index:  -1,
-			Reason: fmt.Sprintf("invalid config JSON: %v", err),
-		}
-	}
-	if root == nil {
-		return nil, &ConfigError{
-			Index:  -1,
-			Reason: "config root must be a JSON object",
-		}
-	}
-
-	// Перевірка відсутності зайвих даних після кореневого JSON-об'єкта.
-	var trailing any
-	if err := dec.Decode(&trailing); err != io.EOF {
-		return nil, &ConfigError{
-			Index:  -1,
-			Reason: "unexpected trailing data after config JSON object",
-		}
+	root, err := parseJSONObject(-1, rawRoot, "config root must be a JSON object", "config root must be a JSON object")
+	if err != nil {
+		return nil, err
 	}
 
 	// Заборона невідомих полів верхнього рівня (additionalProperties: false).
-	for k := range root {
-		if k != "resources" {
-			return nil, &ConfigError{
-				Index:  -1,
-				Reason: fmt.Sprintf("unknown field %q", k),
-			}
+	if unknown, ok := firstUnknownField(root, allowedRootFields); ok {
+		return nil, &ConfigError{
+			Index:  -1,
+			Reason: fmt.Sprintf("unknown field %q", unknown),
 		}
 	}
 
-	rawResources, ok := root["resources"]
-	if !ok {
-		return nil, &ConfigError{
-			Index:  -1,
-			Reason: `missing required field "resources"`,
-		}
-	}
-	if isJSONNull(rawResources) {
+	rawResources, hasResources, err := lookupNonNullField(root, -1, "resources")
+	if err != nil {
 		return nil, &ConfigError{
 			Index:  -1,
 			Reason: `"resources" must not be null`,
+		}
+	}
+	if !hasResources {
+		return nil, &ConfigError{
+			Index:  -1,
+			Reason: `missing required field "resources"`,
 		}
 	}
 

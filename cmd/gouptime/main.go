@@ -122,12 +122,13 @@ func run(args []string) int {
 	// 3. Відкриття TCP-слухача HTTP REST API до старту періодичних перевірок.
 	ln, err := net.Listen("tcp", *addr)
 	if err != nil {
-		logger.Event(log, slog.LevelError, logger.ComponentLifecycle, "lifecycle.listen.failed",
+		logger.Event(log, slog.LevelError, logger.ComponentLifecycle, logger.EventLifecycleListenFailed,
 			"addr", *addr,
 			"error", err.Error(),
 		)
 		return 1
 	}
+	defer func() { _ = ln.Close() }()
 
 	// 4. Збірка компонентів: prober, stdout JSONL-репортер, scheduler і REST API.
 	prober := probe.New(probe.WithLogger(log))
@@ -176,7 +177,7 @@ func run(args []string) int {
 		)
 	case serveErr := <-srvErrCh:
 		if serveErr != nil {
-			logger.Event(log, slog.LevelError, logger.ComponentLifecycle, "lifecycle.server.failed",
+			logger.Event(log, slog.LevelError, logger.ComponentLifecycle, logger.EventLifecycleServerFailed,
 				"error", serveErr.Error(),
 			)
 			exitCode = 1
@@ -189,7 +190,7 @@ func run(args []string) int {
 	shutdownCtx, cancelShutdown := context.WithTimeout(context.Background(), httpShutdownTimeout)
 	defer cancelShutdown()
 	if err := httpSrv.Shutdown(shutdownCtx); err != nil {
-		logger.Event(log, slog.LevelError, logger.ComponentLifecycle, "lifecycle.http_shutdown.failed",
+		logger.Event(log, slog.LevelError, logger.ComponentLifecycle, logger.EventLifecycleHTTPShutdownFailed,
 			"error", err.Error(),
 		)
 		exitCode = 1

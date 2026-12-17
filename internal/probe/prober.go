@@ -71,7 +71,10 @@ func (p *HTTPProber) Check(ctx context.Context, r domain.Resource) domain.CheckR
 		return p.finish(r, 0, 0, err)
 	}
 
-	visited := map[string]struct{}{r.URL: {}}
+	visited := map[string]struct{}{
+		r.URL:            {},
+		req.URL.String(): {},
+	}
 	client := &http.Client{
 		Transport: p.transport,
 		CheckRedirect: func(nextReq *http.Request, via []*http.Request) error {
@@ -96,17 +99,21 @@ func (p *HTTPProber) Check(ctx context.Context, r domain.Resource) domain.CheckR
 	start := time.Now()
 	resp, doErr := client.Do(req)
 	latencyMs := time.Since(start).Milliseconds()
-
-	if resp != nil && resp.Body != nil {
-		_, _ = io.Copy(io.Discard, resp.Body)
-		_ = resp.Body.Close()
-	}
+	drainAndClose(resp)
 
 	if doErr != nil {
 		return p.finish(r, 0, latencyMs, doErr)
 	}
 
 	return p.finish(r, resp.StatusCode, latencyMs, nil)
+}
+
+func drainAndClose(resp *http.Response) {
+	if resp == nil || resp.Body == nil {
+		return
+	}
+	_, _ = io.Copy(io.Discard, resp.Body)
+	_ = resp.Body.Close()
 }
 
 func (p *HTTPProber) finish(r domain.Resource, httpCode int, latencyMs int64, checkErr error) domain.CheckResult {

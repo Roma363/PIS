@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"net/url"
-	"slices"
 	"strings"
 
 	"github.com/Roma363/gouptime-pis/internal/domain"
@@ -51,63 +50,116 @@ func isJSONNull(raw json.RawMessage) bool {
 	return bytes.Equal(bytes.TrimSpace(raw), []byte("null"))
 }
 
-// ParseResource розбирає та валідує JSON одного ресурсу (спільні правила для
-// config.json і POST /api/v1/resources: REQ-F-002..006, REQ-API-002, RISK-013).
-func ParseResource(data []byte) (domain.Resource, error) {
+// decodeSingleJSONValue читає рівно одне JSON-значення та відхиляє порожні або
+// надлишкові дані після нього.
+func decodeSingleJSONValue(
+	data []byte,
+	emptyReason string,
+	invalidReason func(error) string,
+	trailingReason string,
+) (json.RawMessage, error) {
 	if len(bytes.TrimSpace(data)) == 0 {
-		return domain.Resource{}, &ConfigError{
+		return nil, &ConfigError{
 			Index:  -1,
-			Reason: "request body must not be empty",
+			Reason: emptyReason,
 		}
 	}
 
 	dec := json.NewDecoder(bytes.NewReader(data))
 	var raw json.RawMessage
 	if err := dec.Decode(&raw); err != nil {
-		return domain.Resource{}, &ConfigError{
+		return nil, &ConfigError{
 			Index:  -1,
-			Reason: "invalid JSON payload",
+			Reason: invalidReason(err),
 		}
 	}
+
 	var trailing any
 	if err := dec.Decode(&trailing); err != io.EOF {
-		return domain.Resource{}, &ConfigError{
+		return nil, &ConfigError{
 			Index:  -1,
-			Reason: "unexpected trailing data after JSON object",
+			Reason: trailingReason,
 		}
+	}
+
+	return raw, nil
+}
+
+func parseJSONObject(index int, raw json.RawMessage, nullReason, nonObjectReason string) (map[string]json.RawMessage, error) {
+	if isJSONNull(raw) {
+		return nil, &ConfigError{
+			Index:  index,
+			Reason: nullReason,
+		}
+	}
+
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil || fields == nil {
+		return nil, &ConfigError{
+			Index:  index,
+			Reason: nonObjectReason,
+		}
+	}
+	return fields, nil
+}
+
+// firstUnknownField детерміновано (лексикографічно) знаходить перше невідоме поле без алокацій.
+func firstUnknownField(fields map[string]json.RawMessage, allowed map[string]struct{}) (string, bool) {
+	var minKey string
+	found := false
+	for k := range fields {
+		if _, ok := allowed[k]; !ok {
+			if !found || k < minKey {
+				minKey = k
+				found = true
+			}
+		}
+	}
+	return minKey, found
+}
+
+func lookupNonNullField(fields map[string]json.RawMessage, index int, field string) (json.RawMessage, bool, error) {
+	raw, ok := fields[field]
+	if !ok {
+		return nil, false, nil
+	}
+	if isJSONNull(raw) {
+		return nil, true, &ConfigError{
+			Index:  index,
+			Field:  field,
+			Reason: "must not be null",
+		}
+	}
+	return raw, true, nil
+}
+
+// ParseResource розбирає та валідує JSON одного ресурсу (спільні правила для
+// config.json і POST /api/v1/resources: REQ-F-002..006, REQ-API-002, RISK-013).
+func ParseResource(data []byte) (domain.Resource, error) {
+	raw, err := decodeSingleJSONValue(
+		data,
+		"request body must not be empty",
+		func(error) string { return "invalid JSON payload" },
+		"unexpected trailing data after JSON object",
+	)
+	if err != nil {
+		return domain.Resource{}, err
 	}
 
 	return parseAndValidateResource(-1, raw, nil)
 }
 
 func parseAndValidateResource(index int, rawItem json.RawMessage, seenIDs map[string]struct{}) (domain.Resource, error) {
-	if isJSONNull(rawItem) {
-		return domain.Resource{}, &ConfigError{
-			Index:  index,
-			Reason: "resource entry must not be null",
-		}
-	}
-
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(rawItem, &fields); err != nil || fields == nil {
-		return domain.Resource{}, &ConfigError{
-			Index:  index,
-			Reason: "resource entry must be a JSON object",
-		}
+	fields, err := parseJSONObject(index, rawItem, "resource entry must not be null", "resource entry must be a JSON object")
+	if err != nil {
+		return domain.Resource{}, err
 	}
 
 	// Заборона невідомих полів ресурсу (additionalProperties: false).
-	unknownKeys := make([]string, 0)
-	for k := range fields {
-		if _, ok := allowedResourceFields[k]; !ok {
-			unknownKeys = append(unknownKeys, k)
-		}
-	}
-	if len(unknownKeys) > 0 {
-		slices.Sort(unknownKeys)
+	if unknown, ok := firstUnknownField(fields, allowedResourceFields); ok {
 		return domain.Resource{}, &ConfigError{
 			Index:  index,
-			Field:  unknownKeys[0],
+			Field:  unknown,
 			Reason: "unknown field",
 		}
 	}
@@ -164,19 +216,15 @@ func parseAndValidateResource(index int, rawItem json.RawMessage, seenIDs map[st
 }
 
 func parseRequiredString(fields map[string]json.RawMessage, index int, field string) (string, error) {
-	raw, ok := fields[field]
+	raw, ok, err := lookupNonNullField(fields, index, field)
+	if err != nil {
+		return "", err
+	}
 	if !ok {
 		return "", &ConfigError{
 			Index:  index,
 			Field:  field,
 			Reason: "field is required",
-		}
-	}
-	if isJSONNull(raw) {
-		return "", &ConfigError{
-			Index:  index,
-			Field:  field,
-			Reason: "must not be null",
 		}
 	}
 	var val string
@@ -198,16 +246,12 @@ func parseRequiredString(fields map[string]json.RawMessage, index int, field str
 }
 
 func parseOptionalPositiveInt(fields map[string]json.RawMessage, index int, field string, defaultVal int) (int, error) {
-	raw, ok := fields[field]
+	raw, ok, err := lookupNonNullField(fields, index, field)
+	if err != nil {
+		return 0, err
+	}
 	if !ok {
 		return defaultVal, nil
-	}
-	if isJSONNull(raw) {
-		return 0, &ConfigError{
-			Index:  index,
-			Field:  field,
-			Reason: "must not be null",
-		}
 	}
 	var val int
 	if err := json.Unmarshal(raw, &val); err != nil {

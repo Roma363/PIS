@@ -32,8 +32,16 @@ func (r *responseRecorder) Write(b []byte) (int, error) {
 	return r.ResponseWriter.Write(b)
 }
 
+type headerStateReader interface {
+	headersWritten() bool
+}
+
 func (r *responseRecorder) setErrorCode(code ErrorCode) {
 	r.errorCode = code
+}
+
+func (r *responseRecorder) headersWritten() bool {
+	return r.wroteHeader
 }
 
 func (r *responseRecorder) Unwrap() http.ResponseWriter {
@@ -98,7 +106,9 @@ func WithRecovery(log *slog.Logger, next http.Handler) http.Handler {
 					"path", r.URL.Path,
 					"panic", fmt.Sprint(recovered),
 				)
-				writeError(w, http.StatusInternalServerError, codeInternalError, "Internal server error")
+				if hs, ok := w.(headerStateReader); !ok || !hs.headersWritten() {
+					writeError(w, http.StatusInternalServerError, codeInternalError, "Internal server error")
+				}
 			}
 		}()
 		next.ServeHTTP(w, r)

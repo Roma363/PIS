@@ -25,26 +25,32 @@ const (
 
 // Назви подій (ключ "event"), PLAN.md §3.3.
 const (
-	EventConfigLoadStart         = "config.load.start"
-	EventConfigLoadSuccess       = "config.load.success"
-	EventConfigLoadFailed        = "config.load.failed"
-	EventProbeStart              = "probe.start"
-	EventProbeRedirect           = "probe.redirect"
-	EventProbeCompleted          = "probe.completed"
-	EventSchedulerWorkerStarted  = "scheduler.worker.started"
-	EventSchedulerWorkerStopped  = "scheduler.worker.stopped"
-	EventSchedulerShutdownDone   = "scheduler.shutdown.complete"
-	EventStoreResourceCreated    = "store.resource.created"
-	EventStoreResourceDeleted    = "store.resource.deleted"
-	EventStoreResultUpdated      = "store.result.updated"
-	EventAPIRequest              = "api.request"
-	EventAPIResponse             = "api.response"
-	EventAPIValidationFailed     = "api.validation.failed"
-	EventAPIPanicRecovered       = "api.panic.recovered"
-	EventLifecycleStartup        = "lifecycle.startup"
-	EventLifecycleSignalReceived = "lifecycle.signal.received"
-	EventLifecycleShutdownDone   = "lifecycle.shutdown.complete"
+	EventConfigLoadStart             = "config.load.start"
+	EventConfigLoadSuccess           = "config.load.success"
+	EventConfigLoadFailed            = "config.load.failed"
+	EventProbeStart                  = "probe.start"
+	EventProbeRedirect               = "probe.redirect"
+	EventProbeCompleted              = "probe.completed"
+	EventSchedulerWorkerStarted      = "scheduler.worker.started"
+	EventSchedulerWorkerStopped      = "scheduler.worker.stopped"
+	EventSchedulerShutdownDone       = "scheduler.shutdown.complete"
+	EventStoreResourceCreated        = "store.resource.created"
+	EventStoreResourceDeleted        = "store.resource.deleted"
+	EventStoreResultUpdated          = "store.result.updated"
+	EventAPIRequest                  = "api.request"
+	EventAPIResponse                 = "api.response"
+	EventAPIValidationFailed         = "api.validation.failed"
+	EventAPIPanicRecovered           = "api.panic.recovered"
+	EventLifecycleStartup            = "lifecycle.startup"
+	EventLifecycleSignalReceived     = "lifecycle.signal.received"
+	EventLifecycleShutdownDone       = "lifecycle.shutdown.complete"
+	EventLifecycleListenFailed       = "lifecycle.listen.failed"
+	EventLifecycleServerFailed       = "lifecycle.server.failed"
+	EventLifecycleHTTPShutdownFailed = "lifecycle.http_shutdown.failed"
+	EventReporterWriteFailed         = "reporter.write.failed"
 )
+
+var nopLogger = slog.New(slog.NewJSONHandler(io.Discard, nil))
 
 // Config — налаштування системного логера.
 //
@@ -132,5 +138,5 @@ func Event(l *slog.Logger, level slog.Level, component, event string, args ...an
 
 // Nop повертає логер, що відкидає всі записи (для тестів і дефолтів).
 func Nop() *slog.Logger {
-	return slog.New(slog.NewJSONHandler(io.Discard, nil))
+	return nopLogger
 }

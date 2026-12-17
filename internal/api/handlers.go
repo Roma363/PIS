@@ -1,8 +1,6 @@
 package api
 
 import (
-	"errors"
-	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -11,7 +9,6 @@ import (
 	"github.com/Roma363/gouptime-pis/internal/config"
 	"github.com/Roma363/gouptime-pis/internal/domain"
 	"github.com/Roma363/gouptime-pis/internal/logger"
-	"github.com/Roma363/gouptime-pis/internal/store"
 )
 
 const maxRequestBodyBytes = 1 << 20 // 1 MiB
@@ -19,34 +16,16 @@ const maxRequestBodyBytes = 1 << 20 // 1 MiB
 // handleListResources реалізує GET /api/v1/resources (REQ-API-001, POS-002).
 func (s *server) handleListResources(w http.ResponseWriter, r *http.Request) {
 	if r.URL.RawQuery != "" {
-		q := r.URL.Query()
-		keys := make([]string, 0, len(q))
-		for k := range q {
-			keys = append(keys, k)
-		}
-		slices.Sort(keys)
-
-		details := make([]ErrorDetail, 0, len(keys))
-		for _, k := range keys {
-			details = append(details, ErrorDetail{
-				Field: k,
-				Issue: "unsupported query parameter",
-			})
-		}
-		if len(details) == 0 {
-			details = append(details, ErrorDetail{
-				Field: "query",
-				Issue: "unsupported query parameters",
-			})
-		}
-
-		logger.Event(s.log, slog.LevelWarn, logger.ComponentAPI, logger.EventAPIValidationFailed,
-			"method", r.Method,
-			"path", r.URL.Path,
-			"error_code", string(CodeValidationError),
-			"details_count", len(details),
+		details := unsupportedQueryDetails(r)
+		s.writeValidationError(
+			w,
+			r,
+			http.StatusBadRequest,
+			CodeValidationError,
+			"Invalid request parameters",
+			[]any{"details_count", len(details)},
+			details...,
 		)
-		writeError(w, http.StatusBadRequest, CodeValidationError, "Invalid request parameters", details...)
 		return
 	}
 
@@ -59,78 +38,21 @@ func (s *server) handleListResources(w http.ResponseWriter, r *http.Request) {
 
 // handleCreateResource реалізує POST /api/v1/resources (REQ-API-002, POS-001, NEG-001..005).
 func (s *server) handleCreateResource(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, maxRequestBodyBytes+1))
-	if err != nil {
-		logger.Event(s.log, slog.LevelWarn, logger.ComponentAPI, logger.EventAPIValidationFailed,
-			"method", r.Method,
-			"path", r.URL.Path,
-			"error_code", string(CodeValidationError),
-		)
-		writeError(w, http.StatusBadRequest, CodeValidationError, "Failed to read request body")
-		return
-	}
-	if len(body) > maxRequestBodyBytes {
-		logger.Event(s.log, slog.LevelWarn, logger.ComponentAPI, logger.EventAPIValidationFailed,
-			"method", r.Method,
-			"path", r.URL.Path,
-			"error_code", string(CodeValidationError),
-		)
-		writeError(w, http.StatusBadRequest, CodeValidationError, "Request body exceeds maximum allowed size")
+	body, errMsg, ok := readBoundedBody(r, maxRequestBodyBytes)
+	if !ok {
+		s.writeValidationError(w, r, http.StatusBadRequest, CodeValidationError, errMsg, nil)
 		return
 	}
 
 	res, err := config.ParseResource(body)
 	if err != nil {
-		var ce *config.ConfigError
-		status := http.StatusBadRequest
-		code := CodeValidationError
-		msg := "Invalid resource configuration parameters"
-		var details []ErrorDetail
-
-		if errors.As(err, &ce) {
-			if ce.Invariant {
-				status = http.StatusUnprocessableEntity
-				code = CodeConfigError
-				msg = "Invalid threshold boundaries in resource configuration"
-			}
-			if ce.Field != "" {
-				details = append(details, ErrorDetail{
-					Field: ce.Field,
-					Issue: ce.Reason,
-				})
-			} else if ce.Reason != "" {
-				msg = ce.Reason
-			}
-		}
-
-		logger.Event(s.log, slog.LevelWarn, logger.ComponentAPI, logger.EventAPIValidationFailed,
-			"method", r.Method,
-			"path", r.URL.Path,
-			"error_code", string(code),
-			"message", msg,
-		)
-		writeError(w, status, code, msg, details...)
+		status, code, msg, details := mapConfigError(err)
+		s.writeValidationError(w, r, status, code, msg, []any{"message", msg}, details...)
 		return
 	}
 
 	if err := s.store.Create(res); err != nil {
-		if errors.Is(err, domain.ErrDuplicateID) {
-			logger.Event(s.log, slog.LevelWarn, logger.ComponentAPI, logger.EventAPIValidationFailed,
-				"method", r.Method,
-				"path", r.URL.Path,
-				"resource_id", res.ID,
-				"error_code", string(CodeDuplicateResourceID),
-			)
-			writeError(
-				w,
-				http.StatusConflict,
-				CodeDuplicateResourceID,
-				fmt.Sprintf("Resource with id '%s' already exists", res.ID),
-				ErrorDetail{Field: "id", Issue: "resource identifier must be unique (REQ-F-003)"},
-			)
-			return
-		}
-		writeError(w, http.StatusInternalServerError, codeInternalError, "Internal server error")
+		s.writeStoreError(w, r, res.ID, err)
 		return
 	}
 
@@ -145,11 +67,7 @@ func (s *server) handleGetResourceByID(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	res, err := s.store.Get(id)
 	if err != nil {
-		if errors.Is(err, domain.ErrNotFound) {
-			writeResourceNotFound(w, id)
-			return
-		}
-		writeError(w, http.StatusInternalServerError, codeInternalError, "Internal server error")
+		s.writeStoreError(w, r, id, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, res)
@@ -159,11 +77,7 @@ func (s *server) handleGetResourceByID(w http.ResponseWriter, r *http.Request) {
 func (s *server) handleDeleteResource(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	if err := s.store.Delete(id); err != nil {
-		if errors.Is(err, domain.ErrNotFound) {
-			writeResourceNotFound(w, id)
-			return
-		}
-		writeError(w, http.StatusInternalServerError, codeInternalError, "Internal server error")
+		s.writeStoreError(w, r, id, err)
 		return
 	}
 	if s.sched != nil {
@@ -178,11 +92,7 @@ func (s *server) handleRunResourceCheck(w http.ResponseWriter, r *http.Request) 
 	id := r.PathValue("id")
 	res, err := s.store.Get(id)
 	if err != nil {
-		if errors.Is(err, domain.ErrNotFound) {
-			writeResourceNotFound(w, id)
-			return
-		}
-		writeError(w, http.StatusInternalServerError, codeInternalError, "Internal server error")
+		s.writeStoreError(w, r, id, err)
 		return
 	}
 
@@ -192,7 +102,7 @@ func (s *server) handleRunResourceCheck(w http.ResponseWriter, r *http.Request) 
 
 	if s.reporter != nil {
 		if err := s.reporter.Report(checkRes); err != nil {
-			logger.Event(s.log, slog.LevelError, logger.ComponentReporter, "reporter.write.failed",
+			logger.Event(s.log, slog.LevelError, logger.ComponentReporter, logger.EventReporterWriteFailed,
 				"id", res.ID,
 				"error", err.Error(),
 			)
@@ -208,33 +118,50 @@ func (s *server) handleGetResourceLastResult(w http.ResponseWriter, r *http.Requ
 	id := r.PathValue("id")
 	last, err := s.store.LastResult(id)
 	if err != nil {
-		if errors.Is(err, store.ErrResultNotFound) {
-			writeError(
-				w,
-				http.StatusNotFound,
-				CodeResourceNotFound,
-				fmt.Sprintf("No check results recorded yet for resource '%s'", id),
-				ErrorDetail{Field: "id", Issue: "no completed check result exists yet for this resource"},
-			)
-			return
-		}
-		if errors.Is(err, domain.ErrNotFound) {
-			writeResourceNotFound(w, id)
-			return
-		}
-		writeError(w, http.StatusInternalServerError, codeInternalError, "Internal server error")
+		s.writeStoreError(w, r, id, err)
 		return
 	}
 	last.Timestamp = last.Timestamp.UTC()
 	writeJSON(w, http.StatusOK, last)
 }
 
-func writeResourceNotFound(w http.ResponseWriter, id string) {
-	writeError(
-		w,
-		http.StatusNotFound,
-		CodeResourceNotFound,
-		fmt.Sprintf("Resource with id '%s' was not found in memory", id),
-		ErrorDetail{Field: "id", Issue: "no active resource matches the provided identifier"},
-	)
+func readBoundedBody(r *http.Request, limit int64) ([]byte, string, bool) {
+	if r.Body == nil {
+		return nil, "", true
+	}
+	defer func() { _ = r.Body.Close() }()
+
+	body, err := io.ReadAll(io.LimitReader(r.Body, limit+1))
+	if err != nil {
+		return nil, "Failed to read request body", false
+	}
+	if int64(len(body)) > limit {
+		return nil, "Request body exceeds maximum allowed size", false
+	}
+	return body, "", true
+}
+
+func unsupportedQueryDetails(r *http.Request) []ErrorDetail {
+	q := r.URL.Query()
+	keys := make([]string, 0, len(q))
+	for k := range q {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+
+	if len(keys) == 0 {
+		return []ErrorDetail{{
+			Field: "query",
+			Issue: "unsupported query parameters",
+		}}
+	}
+
+	details := make([]ErrorDetail, 0, len(keys))
+	for _, k := range keys {
+		details = append(details, ErrorDetail{
+			Field: k,
+			Issue: "unsupported query parameter",
+		})
+	}
+	return details
 }
