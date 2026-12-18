@@ -1,0 +1,582 @@
+?   	github.com/Roma363/gouptime-pis/cmd/gouptime	[no test files]
+=== RUN   TestLoadFile_MissingFile_ConfigError
+    config_test.go:72: [REQ-F-001] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_MissingFile_ConfigError (0.00s)
+=== RUN   TestLoadFile_UnreadableFile_ConfigError
+    config_test.go:86: [REQ-F-001] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_UnreadableFile_ConfigError (0.00s)
+=== RUN   TestLoadFile_PathIsDirectory_ConfigError
+    config_test.go:92: [REQ-F-001] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_PathIsDirectory_ConfigError (0.00s)
+=== RUN   TestLoadFile_MalformedJSON_ConfigError
+=== RUN   TestLoadFile_MalformedJSON_ConfigError/empty_file
+    config_test.go:107: [REQ-F-001] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_MalformedJSON_ConfigError/truncated
+    config_test.go:107: [REQ-F-001] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_MalformedJSON_ConfigError/trailing_comma
+    config_test.go:107: [REQ-F-001] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_MalformedJSON_ConfigError/not_an_object
+    config_test.go:107: [REQ-F-001] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_MalformedJSON_ConfigError/trailing_garbage
+    config_test.go:107: [REQ-F-001] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_MalformedJSON_ConfigError (0.00s)
+    --- FAIL: TestLoadFile_MalformedJSON_ConfigError/empty_file (0.00s)
+    --- FAIL: TestLoadFile_MalformedJSON_ConfigError/truncated (0.00s)
+    --- FAIL: TestLoadFile_MalformedJSON_ConfigError/trailing_comma (0.00s)
+    --- FAIL: TestLoadFile_MalformedJSON_ConfigError/not_an_object (0.00s)
+    --- FAIL: TestLoadFile_MalformedJSON_ConfigError/trailing_garbage (0.00s)
+=== RUN   TestLoadFile_ResourcesMissingOrNull_ConfigError
+=== RUN   TestLoadFile_ResourcesMissingOrNull_ConfigError/no_resources_key
+    config_test.go:124: [REQ-F-002] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_ResourcesMissingOrNull_ConfigError/resources_null
+    config_test.go:124: [REQ-F-002] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_ResourcesMissingOrNull_ConfigError/resources_object
+    config_test.go:124: [REQ-F-002] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_ResourcesMissingOrNull_ConfigError (0.00s)
+    --- FAIL: TestLoadFile_ResourcesMissingOrNull_ConfigError/no_resources_key (0.00s)
+    --- FAIL: TestLoadFile_ResourcesMissingOrNull_ConfigError/resources_null (0.00s)
+    --- FAIL: TestLoadFile_ResourcesMissingOrNull_ConfigError/resources_object (0.00s)
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/missing_id
+    config_test.go:144: [REQ-F-002] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/empty_id
+    config_test.go:144: [REQ-F-002] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/null_id
+    config_test.go:144: [REQ-F-002] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/missing_url
+    config_test.go:144: [REQ-F-002] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/empty_url
+    config_test.go:144: [REQ-F-002] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/null_url
+    config_test.go:144: [REQ-F-002] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError (0.00s)
+    --- FAIL: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/missing_id (0.00s)
+    --- FAIL: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/empty_id (0.00s)
+    --- FAIL: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/null_id (0.00s)
+    --- FAIL: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/missing_url (0.00s)
+    --- FAIL: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/empty_url (0.00s)
+    --- FAIL: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/null_url (0.00s)
+=== RUN   TestLoadFile_InvalidSecondResource_FailsWhole
+    config_test.go:156: [REQ-F-002/REQ-NF-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_InvalidSecondResource_FailsWhole (0.00s)
+=== RUN   TestLoadFile_DuplicateID_ConfigError
+    config_test.go:169: [REQ-F-003] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_DuplicateID_ConfigError (0.00s)
+=== RUN   TestLoadFile_InvalidURL_ConfigError
+=== RUN   TestLoadFile_InvalidURL_ConfigError/ws_scheme
+    config_test.go:192: [REQ-F-004] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_InvalidURL_ConfigError/relative_path
+    config_test.go:192: [REQ-F-004] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_InvalidURL_ConfigError/empty_host_http
+    config_test.go:192: [REQ-F-004] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_InvalidURL_ConfigError/space_in_host
+    config_test.go:192: [REQ-F-004] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_InvalidURL_ConfigError/ftp_scheme
+    config_test.go:192: [REQ-F-004] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_InvalidURL_ConfigError/file_scheme
+    config_test.go:192: [REQ-F-004] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_InvalidURL_ConfigError/no_scheme
+    config_test.go:192: [REQ-F-004] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_InvalidURL_ConfigError/empty_host_https
+    config_test.go:192: [REQ-F-004] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_InvalidURL_ConfigError/bad_syntax
+    config_test.go:192: [REQ-F-004] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_InvalidURL_ConfigError/garbage
+    config_test.go:192: [REQ-F-004] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_InvalidURL_ConfigError (0.01s)
+    --- FAIL: TestLoadFile_InvalidURL_ConfigError/ws_scheme (0.00s)
+    --- FAIL: TestLoadFile_InvalidURL_ConfigError/relative_path (0.00s)
+    --- FAIL: TestLoadFile_InvalidURL_ConfigError/empty_host_http (0.00s)
+    --- FAIL: TestLoadFile_InvalidURL_ConfigError/space_in_host (0.00s)
+    --- FAIL: TestLoadFile_InvalidURL_ConfigError/ftp_scheme (0.00s)
+    --- FAIL: TestLoadFile_InvalidURL_ConfigError/file_scheme (0.00s)
+    --- FAIL: TestLoadFile_InvalidURL_ConfigError/no_scheme (0.00s)
+    --- FAIL: TestLoadFile_InvalidURL_ConfigError/empty_host_https (0.00s)
+    --- FAIL: TestLoadFile_InvalidURL_ConfigError/bad_syntax (0.00s)
+    --- FAIL: TestLoadFile_InvalidURL_ConfigError/garbage (0.00s)
+=== RUN   TestLoadFile_ValidHTTPAndHTTPSURLs_Accepted
+    config_test.go:204: [REQ-F-004] LoadFile returned unexpected error: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_ValidHTTPAndHTTPSURLs_Accepted (0.00s)
+=== RUN   TestLoadFile_DefaultsApplied
+    config_test.go:220: [REQ-F-005] LoadFile returned unexpected error: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_DefaultsApplied (0.00s)
+=== RUN   TestLoadFile_DefaultsPerField
+=== RUN   TestLoadFile_DefaultsPerField/only_interval_missing
+    config_test.go:249: [REQ-F-005] LoadFile returned unexpected error: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_DefaultsPerField/only_timeout_missing
+    config_test.go:249: [REQ-F-005] LoadFile returned unexpected error: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_DefaultsPerField/only_warning_missing
+    config_test.go:249: [REQ-F-005] LoadFile returned unexpected error: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_DefaultsPerField/all_explicit
+    config_test.go:249: [REQ-F-005] LoadFile returned unexpected error: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_DefaultsPerField (0.00s)
+    --- FAIL: TestLoadFile_DefaultsPerField/only_interval_missing (0.00s)
+    --- FAIL: TestLoadFile_DefaultsPerField/only_timeout_missing (0.00s)
+    --- FAIL: TestLoadFile_DefaultsPerField/only_warning_missing (0.00s)
+    --- FAIL: TestLoadFile_DefaultsPerField/all_explicit (0.00s)
+=== RUN   TestLoadFile_MultipleResourcesPreserveOrder
+    config_test.go:263: [REQ-F-002] LoadFile returned unexpected error: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_MultipleResourcesPreserveOrder (0.00s)
+=== RUN   TestLoadFile_NullNumericFields_ConfigError
+=== RUN   TestLoadFile_NullNumericFields_ConfigError/interval_seconds
+    config_test.go:277: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_NullNumericFields_ConfigError/timeout_ms
+    config_test.go:277: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_NullNumericFields_ConfigError/warning_threshold_ms
+    config_test.go:277: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_NullNumericFields_ConfigError (0.00s)
+    --- FAIL: TestLoadFile_NullNumericFields_ConfigError/interval_seconds (0.00s)
+    --- FAIL: TestLoadFile_NullNumericFields_ConfigError/timeout_ms (0.00s)
+    --- FAIL: TestLoadFile_NullNumericFields_ConfigError/warning_threshold_ms (0.00s)
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/interval_seconds=0
+    config_test.go:289: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/interval_seconds=-1
+    config_test.go:289: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/interval_seconds=-5
+    config_test.go:289: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/timeout_ms=0
+    config_test.go:289: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/timeout_ms=-1
+    config_test.go:289: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/timeout_ms=-5
+    config_test.go:289: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/warning_threshold_ms=0
+    config_test.go:289: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/warning_threshold_ms=-1
+    config_test.go:289: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/warning_threshold_ms=-5
+    config_test.go:289: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_NonPositiveNumericFields_ConfigError (0.01s)
+    --- FAIL: TestLoadFile_NonPositiveNumericFields_ConfigError/interval_seconds=0 (0.00s)
+    --- FAIL: TestLoadFile_NonPositiveNumericFields_ConfigError/interval_seconds=-1 (0.00s)
+    --- FAIL: TestLoadFile_NonPositiveNumericFields_ConfigError/interval_seconds=-5 (0.00s)
+    --- FAIL: TestLoadFile_NonPositiveNumericFields_ConfigError/timeout_ms=0 (0.00s)
+    --- FAIL: TestLoadFile_NonPositiveNumericFields_ConfigError/timeout_ms=-1 (0.00s)
+    --- FAIL: TestLoadFile_NonPositiveNumericFields_ConfigError/timeout_ms=-5 (0.00s)
+    --- FAIL: TestLoadFile_NonPositiveNumericFields_ConfigError/warning_threshold_ms=0 (0.00s)
+    --- FAIL: TestLoadFile_NonPositiveNumericFields_ConfigError/warning_threshold_ms=-1 (0.00s)
+    --- FAIL: TestLoadFile_NonPositiveNumericFields_ConfigError/warning_threshold_ms=-5 (0.00s)
+=== RUN   TestLoadFile_WarningNotLessThanTimeout_ConfigError
+=== RUN   TestLoadFile_WarningNotLessThanTimeout_ConfigError/default_timeout_2000_explicit_warning_2000
+    config_test.go:308: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_WarningNotLessThanTimeout_ConfigError/warning_eq_timeout
+    config_test.go:308: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_WarningNotLessThanTimeout_ConfigError/warning_gt_timeout
+    config_test.go:308: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_WarningNotLessThanTimeout_ConfigError/explicit_timeout_500_default_warning_800
+    config_test.go:308: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_WarningNotLessThanTimeout_ConfigError/explicit_timeout_800_default_warning_800
+    config_test.go:308: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_WarningNotLessThanTimeout_ConfigError (0.00s)
+    --- FAIL: TestLoadFile_WarningNotLessThanTimeout_ConfigError/default_timeout_2000_explicit_warning_2000 (0.00s)
+    --- FAIL: TestLoadFile_WarningNotLessThanTimeout_ConfigError/warning_eq_timeout (0.00s)
+    --- FAIL: TestLoadFile_WarningNotLessThanTimeout_ConfigError/warning_gt_timeout (0.00s)
+    --- FAIL: TestLoadFile_WarningNotLessThanTimeout_ConfigError/explicit_timeout_500_default_warning_800 (0.00s)
+    --- FAIL: TestLoadFile_WarningNotLessThanTimeout_ConfigError/explicit_timeout_800_default_warning_800 (0.00s)
+=== RUN   TestLoadFile_WarningJustBelowTimeout_Accepted
+    config_test.go:315: [REQ-F-006] LoadFile returned unexpected error: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_WarningJustBelowTimeout_Accepted (0.00s)
+=== RUN   TestLoadFile_WrongTypes_ConfigError
+=== RUN   TestLoadFile_WrongTypes_ConfigError/url_as_bool
+    config_test.go:333: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_WrongTypes_ConfigError/timeout_as_string
+    config_test.go:333: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_WrongTypes_ConfigError/interval_fractional
+    config_test.go:333: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_WrongTypes_ConfigError/id_as_number
+    config_test.go:333: [REQ-F-006] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_WrongTypes_ConfigError (0.00s)
+    --- FAIL: TestLoadFile_WrongTypes_ConfigError/url_as_bool (0.00s)
+    --- FAIL: TestLoadFile_WrongTypes_ConfigError/timeout_as_string (0.00s)
+    --- FAIL: TestLoadFile_WrongTypes_ConfigError/interval_fractional (0.00s)
+    --- FAIL: TestLoadFile_WrongTypes_ConfigError/id_as_number (0.00s)
+=== RUN   TestLoadFile_UnknownFields_ConfigError
+=== RUN   TestLoadFile_UnknownFields_ConfigError/unknown_resource_field
+    config_test.go:347: [REQ-F-006/RISK-015] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+=== RUN   TestLoadFile_UnknownFields_ConfigError/unknown_root_field
+    config_test.go:347: [REQ-F-006/RISK-015] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_UnknownFields_ConfigError (0.00s)
+    --- FAIL: TestLoadFile_UnknownFields_ConfigError/unknown_resource_field (0.00s)
+    --- FAIL: TestLoadFile_UnknownFields_ConfigError/unknown_root_field (0.00s)
+=== RUN   TestParse_ValidAndInvalid
+    config_test.go:358: [REQ-F-005] Parse valid: res=[] err=not implemented (TDD RED stub)
+--- FAIL: TestParse_ValidAndInvalid (0.00s)
+=== RUN   TestLoadFile_InvalidConfig_NoHTTPRequests
+    config_test.go:381: [REQ-NF-006/RISK-004] expected errors.Is(err, domain.ErrConfig), got: not implemented (TDD RED stub)
+--- FAIL: TestLoadFile_InvalidConfig_NoHTTPRequests (0.05s)
+=== RUN   TestConfigError_Contract
+--- PASS: TestConfigError_Contract (0.00s)
+FAIL
+FAIL	github.com/Roma363/gouptime-pis/internal/config	0.107s
+=== RUN   TestEvaluateStatus_LatencyBoundaries
+=== RUN   TestEvaluateStatus_LatencyBoundaries/latency_0_UP
+    evaluator_test.go:45: [REQ-F-010] EvaluateStatus(code=200, latency=0, warning=800, timeout=2000, err=<nil>) = "", want "UP"
+=== RUN   TestEvaluateStatus_LatencyBoundaries/latency_eq_warning_800_UP
+    evaluator_test.go:45: [REQ-F-010] EvaluateStatus(code=200, latency=800, warning=800, timeout=2000, err=<nil>) = "", want "UP"
+=== RUN   TestEvaluateStatus_LatencyBoundaries/latency_warning_plus_1_801_DEGRADED
+    evaluator_test.go:45: [REQ-F-011] EvaluateStatus(code=200, latency=801, warning=800, timeout=2000, err=<nil>) = "", want "DEGRADED"
+=== RUN   TestEvaluateStatus_LatencyBoundaries/latency_eq_timeout_2000_DEGRADED
+    evaluator_test.go:45: [REQ-F-011] EvaluateStatus(code=200, latency=2000, warning=800, timeout=2000, err=<nil>) = "", want "DEGRADED"
+=== RUN   TestEvaluateStatus_LatencyBoundaries/latency_timeout_plus_1_2001_DOWN
+    evaluator_test.go:45: [REQ-F-012] EvaluateStatus(code=200, latency=2001, warning=800, timeout=2000, err=<nil>) = "", want "DOWN"
+=== RUN   TestEvaluateStatus_LatencyBoundaries/latency_far_above_timeout_DOWN
+    evaluator_test.go:45: [REQ-F-012] EvaluateStatus(code=200, latency=60000, warning=800, timeout=2000, err=<nil>) = "", want "DOWN"
+--- FAIL: TestEvaluateStatus_LatencyBoundaries (0.00s)
+    --- FAIL: TestEvaluateStatus_LatencyBoundaries/latency_0_UP (0.00s)
+    --- FAIL: TestEvaluateStatus_LatencyBoundaries/latency_eq_warning_800_UP (0.00s)
+    --- FAIL: TestEvaluateStatus_LatencyBoundaries/latency_warning_plus_1_801_DEGRADED (0.00s)
+    --- FAIL: TestEvaluateStatus_LatencyBoundaries/latency_eq_timeout_2000_DEGRADED (0.00s)
+    --- FAIL: TestEvaluateStatus_LatencyBoundaries/latency_timeout_plus_1_2001_DOWN (0.00s)
+    --- FAIL: TestEvaluateStatus_LatencyBoundaries/latency_far_above_timeout_DOWN (0.00s)
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_199_DOWN
+    evaluator_test.go:45: [REQ-F-012] EvaluateStatus(code=199, latency=100, warning=800, timeout=2000, err=<nil>) = "", want "DOWN"
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_200_UP
+    evaluator_test.go:45: [REQ-F-010] EvaluateStatus(code=200, latency=100, warning=800, timeout=2000, err=<nil>) = "", want "UP"
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_204_UP
+    evaluator_test.go:45: [REQ-F-010] EvaluateStatus(code=204, latency=100, warning=800, timeout=2000, err=<nil>) = "", want "UP"
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_304_final_UP
+    evaluator_test.go:45: [REQ-F-010] EvaluateStatus(code=304, latency=100, warning=800, timeout=2000, err=<nil>) = "", want "UP"
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_399_UP
+    evaluator_test.go:45: [REQ-F-010] EvaluateStatus(code=399, latency=100, warning=800, timeout=2000, err=<nil>) = "", want "UP"
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_399_slow_DEGRADED
+    evaluator_test.go:45: [REQ-F-011] EvaluateStatus(code=399, latency=801, warning=800, timeout=2000, err=<nil>) = "", want "DEGRADED"
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_400_DOWN
+    evaluator_test.go:45: [REQ-F-012] EvaluateStatus(code=400, latency=100, warning=800, timeout=2000, err=<nil>) = "", want "DOWN"
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_404_DOWN
+    evaluator_test.go:45: [REQ-F-012] EvaluateStatus(code=404, latency=100, warning=800, timeout=2000, err=<nil>) = "", want "DOWN"
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_500_DOWN
+    evaluator_test.go:45: [REQ-F-012] EvaluateStatus(code=500, latency=100, warning=800, timeout=2000, err=<nil>) = "", want "DOWN"
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_503_slow_DOWN_not_DEGRADED
+    evaluator_test.go:45: [REQ-F-012] EvaluateStatus(code=503, latency=1200, warning=800, timeout=2000, err=<nil>) = "", want "DOWN"
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_100_DOWN
+    evaluator_test.go:45: [REQ-F-012] EvaluateStatus(code=100, latency=100, warning=800, timeout=2000, err=<nil>) = "", want "DOWN"
+--- FAIL: TestEvaluateStatus_HTTPCodeBoundaries (0.00s)
+    --- FAIL: TestEvaluateStatus_HTTPCodeBoundaries/code_199_DOWN (0.00s)
+    --- FAIL: TestEvaluateStatus_HTTPCodeBoundaries/code_200_UP (0.00s)
+    --- FAIL: TestEvaluateStatus_HTTPCodeBoundaries/code_204_UP (0.00s)
+    --- FAIL: TestEvaluateStatus_HTTPCodeBoundaries/code_304_final_UP (0.00s)
+    --- FAIL: TestEvaluateStatus_HTTPCodeBoundaries/code_399_UP (0.00s)
+    --- FAIL: TestEvaluateStatus_HTTPCodeBoundaries/code_399_slow_DEGRADED (0.00s)
+    --- FAIL: TestEvaluateStatus_HTTPCodeBoundaries/code_400_DOWN (0.00s)
+    --- FAIL: TestEvaluateStatus_HTTPCodeBoundaries/code_404_DOWN (0.00s)
+    --- FAIL: TestEvaluateStatus_HTTPCodeBoundaries/code_500_DOWN (0.00s)
+    --- FAIL: TestEvaluateStatus_HTTPCodeBoundaries/code_503_slow_DOWN_not_DEGRADED (0.00s)
+    --- FAIL: TestEvaluateStatus_HTTPCodeBoundaries/code_100_DOWN (0.00s)
+=== RUN   TestEvaluateStatus_ErrorsAreDown
+=== RUN   TestEvaluateStatus_ErrorsAreDown/network_error_code_0_DOWN
+    evaluator_test.go:45: [REQ-F-012] EvaluateStatus(code=0, latency=5, warning=800, timeout=2000, err=dial tcp 127.0.0.1:1: connect: connection refused) = "", want "DOWN"
+=== RUN   TestEvaluateStatus_ErrorsAreDown/timeout_error_code_0_DOWN
+    evaluator_test.go:45: [REQ-F-012/BDD-003] EvaluateStatus(code=0, latency=2000, warning=800, timeout=2000, err=context deadline exceeded (Client.Timeout exceeded while awaiting headers)) = "", want "DOWN"
+=== RUN   TestEvaluateStatus_ErrorsAreDown/redirect_limit_error_code_0_DOWN
+    evaluator_test.go:45: [REQ-F-008/BDD-003] EvaluateStatus(code=0, latency=50, warning=800, timeout=2000, err=stopped after 3 redirects) = "", want "DOWN"
+=== RUN   TestEvaluateStatus_ErrorsAreDown/error_dominates_over_200_fast
+    evaluator_test.go:45: [REQ-F-012] EvaluateStatus(code=200, latency=10, warning=800, timeout=2000, err=dial tcp 127.0.0.1:1: connect: connection refused) = "", want "DOWN"
+=== RUN   TestEvaluateStatus_ErrorsAreDown/code_0_without_error_DOWN
+    evaluator_test.go:45: [REQ-F-012] EvaluateStatus(code=0, latency=10, warning=800, timeout=2000, err=<nil>) = "", want "DOWN"
+--- FAIL: TestEvaluateStatus_ErrorsAreDown (0.00s)
+    --- FAIL: TestEvaluateStatus_ErrorsAreDown/network_error_code_0_DOWN (0.00s)
+    --- FAIL: TestEvaluateStatus_ErrorsAreDown/timeout_error_code_0_DOWN (0.00s)
+    --- FAIL: TestEvaluateStatus_ErrorsAreDown/redirect_limit_error_code_0_DOWN (0.00s)
+    --- FAIL: TestEvaluateStatus_ErrorsAreDown/error_dominates_over_200_fast (0.00s)
+    --- FAIL: TestEvaluateStatus_ErrorsAreDown/code_0_without_error_DOWN (0.00s)
+=== RUN   TestEvaluateStatus_BDDScenarios
+=== RUN   TestEvaluateStatus_BDDScenarios/BDD-001_200_650ms_UP
+    evaluator_test.go:45: [BDD-001] EvaluateStatus(code=200, latency=650, warning=800, timeout=2000, err=<nil>) = "", want "UP"
+=== RUN   TestEvaluateStatus_BDDScenarios/BDD-002_final_200_1200ms_DEGRADED
+    evaluator_test.go:45: [BDD-002] EvaluateStatus(code=200, latency=1200, warning=800, timeout=2000, err=<nil>) = "", want "DEGRADED"
+=== RUN   TestEvaluateStatus_BDDScenarios/BDD-003_timeout_DOWN
+    evaluator_test.go:45: [BDD-003] EvaluateStatus(code=0, latency=2000, warning=800, timeout=2000, err=context deadline exceeded (Client.Timeout exceeded while awaiting headers)) = "", want "DOWN"
+=== RUN   TestEvaluateStatus_BDDScenarios/BDD-003_redirect_error_DOWN
+    evaluator_test.go:45: [BDD-003] EvaluateStatus(code=0, latency=30, warning=800, timeout=2000, err=stopped after 3 redirects) = "", want "DOWN"
+--- FAIL: TestEvaluateStatus_BDDScenarios (0.00s)
+    --- FAIL: TestEvaluateStatus_BDDScenarios/BDD-001_200_650ms_UP (0.00s)
+    --- FAIL: TestEvaluateStatus_BDDScenarios/BDD-002_final_200_1200ms_DEGRADED (0.00s)
+    --- FAIL: TestEvaluateStatus_BDDScenarios/BDD-003_timeout_DOWN (0.00s)
+    --- FAIL: TestEvaluateStatus_BDDScenarios/BDD-003_redirect_error_DOWN (0.00s)
+=== RUN   TestEvaluateStatus_UsesResourceThresholds
+=== RUN   TestEvaluateStatus_UsesResourceThresholds/custom_eq_warning_100_UP
+    evaluator_test.go:45: [REQ-F-010] EvaluateStatus(code=200, latency=100, warning=100, timeout=300, err=<nil>) = "", want "UP"
+=== RUN   TestEvaluateStatus_UsesResourceThresholds/custom_warning_plus_1_DEGRADED
+    evaluator_test.go:45: [REQ-F-011] EvaluateStatus(code=200, latency=101, warning=100, timeout=300, err=<nil>) = "", want "DEGRADED"
+=== RUN   TestEvaluateStatus_UsesResourceThresholds/custom_eq_timeout_300_DEGRADED
+    evaluator_test.go:45: [REQ-F-011] EvaluateStatus(code=200, latency=300, warning=100, timeout=300, err=<nil>) = "", want "DEGRADED"
+=== RUN   TestEvaluateStatus_UsesResourceThresholds/custom_timeout_plus_1_DOWN
+    evaluator_test.go:45: [REQ-F-012] EvaluateStatus(code=200, latency=301, warning=100, timeout=300, err=<nil>) = "", want "DOWN"
+=== RUN   TestEvaluateStatus_UsesResourceThresholds/big_thresholds_1500_UP
+    evaluator_test.go:45: [REQ-F-010] EvaluateStatus(code=200, latency=1500, warning=5000, timeout=10000, err=<nil>) = "", want "UP"
+--- FAIL: TestEvaluateStatus_UsesResourceThresholds (0.00s)
+    --- FAIL: TestEvaluateStatus_UsesResourceThresholds/custom_eq_warning_100_UP (0.00s)
+    --- FAIL: TestEvaluateStatus_UsesResourceThresholds/custom_warning_plus_1_DEGRADED (0.00s)
+    --- FAIL: TestEvaluateStatus_UsesResourceThresholds/custom_eq_timeout_300_DEGRADED (0.00s)
+    --- FAIL: TestEvaluateStatus_UsesResourceThresholds/custom_timeout_plus_1_DOWN (0.00s)
+    --- FAIL: TestEvaluateStatus_UsesResourceThresholds/big_thresholds_1500_UP (0.00s)
+=== RUN   TestEvaluateStatus_AlwaysInStableSet
+    evaluator_test.go:126: [REQ-NF-007] EvaluateStatus(code=0, latency=0, err=<nil>) = "", want one of UP/DEGRADED/DOWN
+--- FAIL: TestEvaluateStatus_AlwaysInStableSet (0.00s)
+=== RUN   TestDomainConstants
+--- PASS: TestDomainConstants (0.00s)
+FAIL
+FAIL	github.com/Roma363/gouptime-pis/internal/domain	0.015s
+=== RUN   TestEvent_JSONFormat_UTC
+    logger_test.go:77: [PLAN §3.3] expected exactly 1 log record, got 0: ""
+--- FAIL: TestEvent_JSONFormat_UTC (0.00s)
+=== RUN   TestEvent_LevelFiltering
+    logger_test.go:123: expected 2 records (WARN, ERROR), got 0: ""
+--- FAIL: TestEvent_LevelFiltering (0.00s)
+=== RUN   TestNew_WritesToStderrAndFile
+    logger_test.go:145: read log file: open /tmp/TestNew_WritesToStderrAndFile2973100419/001/gouptime.log: no such file or directory
+--- FAIL: TestNew_WritesToStderrAndFile (0.00s)
+=== RUN   TestNew_FileAppends
+    logger_test.go:171: expected existing line preserved + 1 new record, got "{\"pre\":\"existing\"}\n"
+--- FAIL: TestNew_FileAppends (0.00s)
+=== RUN   TestNew_InvalidFilePath_Error
+    logger_test.go:180: expected error for unopenable log file "/tmp/TestNew_InvalidFilePath_Error2084753899/001/missing-dir/gouptime.log"
+--- FAIL: TestNew_InvalidFilePath_Error (0.00s)
+=== RUN   TestLogger_NeverWritesToStdout
+    logger_test.go:205: [PLAN §3.3] expected 4 records in stderr writer, got 0
+--- FAIL: TestLogger_NeverWritesToStdout (0.00s)
+=== RUN   TestNew_NilStderr_DefaultsToStderrNotStdout
+    logger_test.go:237: [PLAN §3.3] default logger must write to os.Stderr, got ""
+--- FAIL: TestNew_NilStderr_DefaultsToStderrNotStdout (0.00s)
+=== RUN   TestEvent_ConcurrentWrites_NoInterleaving
+    logger_test.go:266: [RISK-003] expected 1000 records, got 0
+--- FAIL: TestEvent_ConcurrentWrites_NoInterleaving (0.00s)
+FAIL
+FAIL	github.com/Roma363/gouptime-pis/internal/logger	0.016s
+=== RUN   TestCheck_OK_UP_FullResult
+    prober_test.go:125: [BDD-001/REQ-F-010] status = "", want "UP" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:125: [BDD-001/REQ-F-010] http_code = 0, want 200
+    prober_test.go:127: [REQ-F-013] id/url = ""/"", want "svc-ok"/"http://127.0.0.1:41770/health"
+    prober_test.go:130: [REQ-F-014] timestamp = 0001-01-01 00:00:00 +0000 UTC (loc UTC), want non-zero UTC
+    prober_test.go:133: [REQ-F-014] timestamp 0001-01-01 00:00:00 +0000 UTC outside test window
+    prober_test.go:139: [REQ-F-007] expected exactly 1 request, got 0
+    prober_test.go:142: [REQ-F-007] expected exactly 1 GET, got 0
+--- FAIL: TestCheck_OK_UP_FullResult (0.02s)
+=== RUN   TestCheck_ServerError_DOWN_NoRetry
+=== RUN   TestCheck_ServerError_DOWN_NoRetry/400
+    prober_test.go:158: [REQ-F-012] status = "", want "DOWN" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:158: [REQ-F-012] http_code = 0, want 400
+    prober_test.go:160: [REQ-F-007] expected exactly 1 request (no retries), got 0
+=== RUN   TestCheck_ServerError_DOWN_NoRetry/404
+    prober_test.go:158: [REQ-F-012] status = "", want "DOWN" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:158: [REQ-F-012] http_code = 0, want 404
+    prober_test.go:160: [REQ-F-007] expected exactly 1 request (no retries), got 0
+=== RUN   TestCheck_ServerError_DOWN_NoRetry/500
+    prober_test.go:158: [REQ-F-012] status = "", want "DOWN" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:158: [REQ-F-012] http_code = 0, want 500
+    prober_test.go:160: [REQ-F-007] expected exactly 1 request (no retries), got 0
+=== RUN   TestCheck_ServerError_DOWN_NoRetry/503
+    prober_test.go:158: [REQ-F-012] status = "", want "DOWN" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:158: [REQ-F-012] http_code = 0, want 503
+    prober_test.go:160: [REQ-F-007] expected exactly 1 request (no retries), got 0
+--- FAIL: TestCheck_ServerError_DOWN_NoRetry (0.08s)
+    --- FAIL: TestCheck_ServerError_DOWN_NoRetry/400 (0.02s)
+    --- FAIL: TestCheck_ServerError_DOWN_NoRetry/404 (0.02s)
+    --- FAIL: TestCheck_ServerError_DOWN_NoRetry/500 (0.02s)
+    --- FAIL: TestCheck_ServerError_DOWN_NoRetry/503 (0.02s)
+=== RUN   TestCheck_SlowWithinTimeout_DEGRADED
+    prober_test.go:176: [REQ-F-011] status = "", want "DEGRADED" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:176: [REQ-F-011] http_code = 0, want 200
+    prober_test.go:178: [RISK-002] latency_ms = 0, want >= 250 (server delay)
+--- FAIL: TestCheck_SlowWithinTimeout_DEGRADED (0.02s)
+=== RUN   TestCheck_Timeout_DOWN_Code0_Cancelled
+    prober_test.go:199: [BDD-003/REQ-NF-004] status = "", want "DOWN" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:199: [BDD-003/REQ-NF-004] error is empty, want non-empty description
+    prober_test.go:201: [BDD-003] error = "", want timeout description
+    prober_test.go:207: [BDD-003] expected exactly 1 request (no retry after timeout), got 0
+--- FAIL: TestCheck_Timeout_DOWN_Code0_Cancelled (0.02s)
+=== RUN   TestCheck_ConnectionRefused_DOWN_Code0
+    prober_test.go:221: [REQ-F-012] status = "", want "DOWN" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:221: [REQ-F-012] error is empty, want non-empty description
+--- FAIL: TestCheck_ConnectionRefused_DOWN_Code0 (0.01s)
+=== RUN   TestCheck_ConnectionReset_DOWN_Code0_NoRetry
+    prober_test.go:242: [REQ-F-012] status = "", want "DOWN" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:242: [REQ-F-012] error is empty, want non-empty description
+    prober_test.go:244: [REQ-F-007] expected exactly 1 request (no retries), got 0
+--- FAIL: TestCheck_ConnectionReset_DOWN_Code0_NoRetry (0.02s)
+=== RUN   TestCheck_HTTPS_UP
+    prober_test.go:257: [REQ-F-007] status = "", want "UP" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:257: [REQ-F-007] http_code = 0, want 200
+--- FAIL: TestCheck_HTTPS_UP (0.02s)
+=== RUN   TestCheck_BodyIndependence
+=== RUN   TestCheck_BodyIndependence/html
+    prober_test.go:278: [REQ-NF-008] status = "", want "UP" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:278: [REQ-NF-008] http_code = 0, want 200
+=== RUN   TestCheck_BodyIndependence/large
+    prober_test.go:278: [REQ-NF-008] status = "", want "UP" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:278: [REQ-NF-008] http_code = 0, want 200
+=== RUN   TestCheck_BodyIndependence/empty
+    prober_test.go:278: [REQ-NF-008] status = "", want "UP" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:278: [REQ-NF-008] http_code = 0, want 200
+=== RUN   TestCheck_BodyIndependence/json
+    prober_test.go:278: [REQ-NF-008] status = "", want "UP" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:278: [REQ-NF-008] http_code = 0, want 200
+--- FAIL: TestCheck_BodyIndependence (0.05s)
+    --- FAIL: TestCheck_BodyIndependence/html (0.00s)
+    --- FAIL: TestCheck_BodyIndependence/large (0.01s)
+    --- FAIL: TestCheck_BodyIndependence/empty (0.01s)
+    --- FAIL: TestCheck_BodyIndependence/json (0.01s)
+=== RUN   TestCheck_RedirectsUpToLimit_FinalResponse
+=== RUN   TestCheck_RedirectsUpToLimit_FinalResponse/0_redirects
+    prober_test.go:294: [REQ-F-008] status = "", want "UP" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:294: [REQ-F-008] http_code = 0, want 200
+    prober_test.go:296: [REQ-F-008] final endpoint hit 0 times, want 1
+    prober_test.go:299: [REQ-F-007] total requests = 0, want 1 (initial + 0 redirects)
+=== RUN   TestCheck_RedirectsUpToLimit_FinalResponse/1_redirects
+    prober_test.go:294: [REQ-F-008] status = "", want "UP" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:294: [REQ-F-008] http_code = 0, want 200
+    prober_test.go:296: [REQ-F-008] final endpoint hit 0 times, want 1
+    prober_test.go:299: [REQ-F-007] total requests = 0, want 2 (initial + 1 redirects)
+=== RUN   TestCheck_RedirectsUpToLimit_FinalResponse/2_redirects
+    prober_test.go:294: [REQ-F-008] status = "", want "UP" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:294: [REQ-F-008] http_code = 0, want 200
+    prober_test.go:296: [REQ-F-008] final endpoint hit 0 times, want 1
+    prober_test.go:299: [REQ-F-007] total requests = 0, want 3 (initial + 2 redirects)
+=== RUN   TestCheck_RedirectsUpToLimit_FinalResponse/3_redirects
+    prober_test.go:294: [REQ-F-008] status = "", want "UP" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:294: [REQ-F-008] http_code = 0, want 200
+    prober_test.go:296: [REQ-F-008] final endpoint hit 0 times, want 1
+    prober_test.go:299: [REQ-F-007] total requests = 0, want 4 (initial + 3 redirects)
+--- FAIL: TestCheck_RedirectsUpToLimit_FinalResponse (0.04s)
+    --- FAIL: TestCheck_RedirectsUpToLimit_FinalResponse/0_redirects (0.01s)
+    --- FAIL: TestCheck_RedirectsUpToLimit_FinalResponse/1_redirects (0.01s)
+    --- FAIL: TestCheck_RedirectsUpToLimit_FinalResponse/2_redirects (0.01s)
+    --- FAIL: TestCheck_RedirectsUpToLimit_FinalResponse/3_redirects (0.01s)
+=== RUN   TestCheck_RedirectToServerError_UsesFinalCode
+    prober_test.go:312: [REQ-F-008/REQ-F-012] status = "", want "DOWN" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:312: [REQ-F-008/REQ-F-012] http_code = 0, want 500
+--- FAIL: TestCheck_RedirectToServerError_UsesFinalCode (0.01s)
+=== RUN   TestCheck_BDD002_RedirectThenSlow_DEGRADED
+    prober_test.go:322: [BDD-002] status = "", want "DEGRADED" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:322: [BDD-002] http_code = 0, want 200
+--- FAIL: TestCheck_BDD002_RedirectThenSlow_DEGRADED (0.02s)
+=== RUN   TestCheck_FourRedirects_DOWN_Code0
+    prober_test.go:332: [REQ-F-008/BDD-003] status = "", want "DOWN" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:332: [REQ-F-008/BDD-003] error is empty, want non-empty description
+    prober_test.go:334: [BDD-003] error = "", want redirect error description
+--- FAIL: TestCheck_FourRedirects_DOWN_Code0 (0.01s)
+=== RUN   TestCheck_RedirectLoop_DOWN_Code0
+    prober_test.go:360: [REQ-F-008/BDD-003] status = "", want "DOWN" (result: {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:})
+    prober_test.go:360: [REQ-F-008/BDD-003] error is empty, want non-empty description
+    prober_test.go:362: [REQ-F-008] redirect loop requests = 0, want in [1, 4]
+--- FAIL: TestCheck_RedirectLoop_DOWN_Code0 (0.01s)
+=== RUN   TestCheck_ContextCancelled_AbortsImmediately
+    prober_test.go:397: [REQ-F-015/RISK-006] cancelled check = {Timestamp:0001-01-01 00:00:00 +0000 UTC ID: URL: Status: HTTPCode:0 LatencyMs:0 Error:}, want DOWN, http_code=0, non-empty error
+--- FAIL: TestCheck_ContextCancelled_AbortsImmediately (0.01s)
+=== RUN   TestCheck_LogsProbeEvents
+    prober_test.go:459: [REQ-F-008] status = "", want UP
+    prober_test.go:464: [PLAN §3.3] expected log event "probe.start", got events map[]
+    prober_test.go:464: [PLAN §3.3] expected log event "probe.redirect", got events map[]
+    prober_test.go:464: [PLAN §3.3] expected log event "probe.completed", got events map[]
+--- FAIL: TestCheck_LogsProbeEvents (0.01s)
+=== RUN   TestCheck_ConcurrentUse_RaceFree
+    prober_test.go:493: [REQ-NF-002] concurrent checks UP = 0, want 20
+--- FAIL: TestCheck_ConcurrentUse_RaceFree (0.01s)
+FAIL
+FAIL	github.com/Roma363/gouptime-pis/internal/probe	0.388s
+=== RUN   TestReport_SingleLineSevenFields
+    jsonl_test.go:75: [REQ-F-013] expected exactly 1 line, got 0: ""
+--- FAIL: TestReport_SingleLineSevenFields (0.00s)
+=== RUN   TestReport_TimestampRFC3339UTC
+    jsonl_test.go:115: [REQ-F-013] expected 1 line, got 0
+--- FAIL: TestReport_TimestampRFC3339UTC (0.00s)
+=== RUN   TestReport_DownResultKeepsZeroAndError
+    jsonl_test.go:141: [REQ-F-013] expected 1 line, got 0
+--- FAIL: TestReport_DownResultKeepsZeroAndError (0.00s)
+=== RUN   TestReport_EscapesSpecialCharacters
+    jsonl_test.go:162: [REQ-NF-003] newline in error must be escaped; got 0 lines: ""
+--- FAIL: TestReport_EscapesSpecialCharacters (0.00s)
+=== RUN   TestReport_OneLinePerCall
+    jsonl_test.go:180: [REQ-F-013] expected 5 lines, got 0
+--- FAIL: TestReport_OneLinePerCall (0.00s)
+=== RUN   TestReport_WriterErrorPropagated
+    jsonl_test.go:200: expected writer error to be propagated, got <nil>
+--- FAIL: TestReport_WriterErrorPropagated (0.00s)
+=== RUN   TestReport_ConcurrentWrites_NoInterleaving
+    jsonl_test.go:249: [REQ-NF-003] expected 1000 lines, got 0
+--- FAIL: TestReport_ConcurrentWrites_NoInterleaving (0.00s)
+=== RUN   TestNewStdout_WritesToStdout
+    jsonl_test.go:284: [REQ-F-013] expected 1 JSONL line in stdout, got ""
+--- FAIL: TestNewStdout_WritesToStdout (0.00s)
+FAIL
+FAIL	github.com/Roma363/gouptime-pis/internal/reporter	0.014s
+=== RUN   TestScheduler_SlowResourceDoesNotBlockFast
+    scheduler_test.go:149: [REQ-NF-002] fast resource checked 0 times in 400ms (interval 20ms) while slow is in flight, want >= 5
+    scheduler_test.go:152: [REQ-NF-002] slow resource checked 0 times, want >= 1
+    scheduler_test.go:155: [REQ-NF-002] max concurrent checks = 0, want >= 2 (goroutine per resource)
+--- FAIL: TestScheduler_SlowResourceDoesNotBlockFast (0.40s)
+=== RUN   TestScheduler_IndividualIntervals
+    scheduler_test.go:176: [REQ-F-009] interval=1 (20ms) resource checked 0 times in 600ms, want >= 15
+    scheduler_test.go:179: [REQ-F-009] interval=5 (100ms) resource checked 0 times in 600ms, want in [2, 10]
+--- FAIL: TestScheduler_IndividualIntervals (0.60s)
+=== RUN   TestScheduler_EachCheckReportedOnceUnchanged
+    scheduler_test.go:205: [REQ-F-009] expected >= 3 checks in 300ms, got 0
+--- FAIL: TestScheduler_EachCheckReportedOnceUnchanged (0.30s)
+=== RUN   TestScheduler_ShutdownCancelsActiveChecksImmediately
+    scheduler_test.go:236: [REQ-NF-002] precondition: hanging check never started
+--- FAIL: TestScheduler_ShutdownCancelsActiveChecksImmediately (1.00s)
+=== RUN   TestScheduler_NoGoroutineLeak
+    scheduler_test.go:282: [REQ-NF-002] expected >= 10 goroutines while running (one per resource), got 2
+--- FAIL: TestScheduler_NoGoroutineLeak (0.10s)
+=== RUN   TestScheduler_EmptyResources_ShutdownOK
+--- PASS: TestScheduler_EmptyResources_ShutdownOK (0.00s)
+=== RUN   TestScheduler_AddResourceAfterStart
+    scheduler_test.go:319: [REQ-NF-002] dynamically added resource checked 0 times in 200ms, want >= 3
+--- FAIL: TestScheduler_AddResourceAfterStart (0.20s)
+=== RUN   TestScheduler_RemoveResourceStopsOnlyThatWorker
+    scheduler_test.go:341: precondition: 'drop' was never checked
+--- FAIL: TestScheduler_RemoveResourceStopsOnlyThatWorker (0.40s)
+=== RUN   TestScheduler_LogsLifecycleEvents
+    scheduler_test.go:397: [PLAN §3.3] worker.started events = 0, want 2
+    scheduler_test.go:400: [PLAN §3.3] worker.stopped events = 0, want 2
+    scheduler_test.go:403: [PLAN §3.3] shutdown.complete events = 0, want 1
+--- FAIL: TestScheduler_LogsLifecycleEvents (0.06s)
+FAIL
+FAIL	github.com/Roma363/gouptime-pis/internal/scheduler	3.086s
+?   	github.com/Roma363/gouptime-pis/src	[no test files]
+=== RUN   TestCorePipeline_StdoutJSONLIsolatedFromSystemLogs
+    core_pipeline_test.go:83: [REQ-F-001] LoadFile valid config: not implemented (TDD RED stub)
+--- FAIL: TestCorePipeline_StdoutJSONLIsolatedFromSystemLogs (0.10s)
+=== RUN   TestCorePipeline_FailFast_InvalidConfig_NoHTTPRequests
+    core_pipeline_test.go:186: [REQ-F-003/REQ-NF-006] expected ConfigError for duplicate id, got err=not implemented (TDD RED stub) resources=0
+--- FAIL: TestCorePipeline_FailFast_InvalidConfig_NoHTTPRequests (0.12s)
+=== RUN   TestCorePipeline_GracefulShutdownCancelsInFlightHTTP
+    core_pipeline_test.go:220: [REQ-NF-002] precondition: no HTTP check reached the server within 2s
+--- FAIL: TestCorePipeline_GracefulShutdownCancelsInFlightHTTP (2.02s)
+=== RUN   TestOpenAPIContract_MetadataAndSixOperations
+--- PASS: TestOpenAPIContract_MetadataAndSixOperations (0.00s)
+=== RUN   TestOpenAPIContract_ErrorResponseSchemaDefinition
+--- PASS: TestOpenAPIContract_ErrorResponseSchemaDefinition (0.00s)
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_empty_id
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_missing_id
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_empty_url
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_missing_url
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-003_unsupported_ftp_scheme
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-003_missing_url_host
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-003_malformed_non-http_url
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_zero_timeout_ms
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_negative_warning_threshold_ms
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_null_timeout_ms
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_null_interval_seconds
+--- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError (0.01s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_empty_id (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_missing_id (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_empty_url (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_missing_url (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-003_unsupported_ftp_scheme (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-003_missing_url_host (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-003_malformed_non-http_url (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_zero_timeout_ms (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_negative_warning_threshold_ms (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_null_timeout_ms (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_null_interval_seconds (0.00s)
+=== RUN   TestOpenAPIContract_NEG002_NEG005_NEG006_ErrorResponsesAndDefaults
+--- PASS: TestOpenAPIContract_NEG002_NEG005_NEG006_ErrorResponsesAndDefaults (0.00s)
+=== RUN   TestOpenAPIContract_POS_And_BDD_ExamplesConformToSchemas
+--- PASS: TestOpenAPIContract_POS_And_BDD_ExamplesConformToSchemas (0.00s)
+FAIL
+FAIL	github.com/Roma363/gouptime-pis/tests	2.275s
+FAIL

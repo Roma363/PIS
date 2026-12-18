@@ -1,0 +1,586 @@
+?   	github.com/Roma363/gouptime-pis/cmd/gouptime	[no test files]
+=== RUN   TestCreateResource_POS001_MinimalAppliesDefaultsAndNotifiesScheduler
+    api_test.go:330: [POS-001/REQ-API-002] status = 501, want 201; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestCreateResource_POS001_MinimalAppliesDefaultsAndNotifiesScheduler (0.00s)
+=== RUN   TestCreateResource_FullCustomConfig
+    api_test.go:366: [REQ-API-002] status = 501, want 201; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestCreateResource_FullCustomConfig (0.00s)
+=== RUN   TestListResources_POS002_EmptyIsArrayNotNull_AndReturnsAll
+    api_test.go:391: [POS-002/REQ-API-001] empty list status = 501, want 200; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestListResources_POS002_EmptyIsArrayNotNull_AndReturnsAll (0.00s)
+=== RUN   TestGetResourceByID_POS002_ReturnsResource
+    api_test.go:422: [POS-002/REQ-API-001] status = 501, want 200; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestGetResourceByID_POS002_ReturnsResource (0.00s)
+=== RUN   TestDeleteResource_POS006_RemovesFromStoreAndScheduler
+    api_test.go:442: [POS-006/REQ-API-003] status = 501, want 204; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestDeleteResource_POS006_RemovesFromStoreAndScheduler (0.00s)
+=== RUN   TestRunCheck_POS003_UpdatesLastResultAndWritesSingleJSONLLine
+    api_test.go:481: [POS-003/REQ-API-004] status = 501, want 200; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestRunCheck_POS003_UpdatesLastResultAndWritesSingleJSONLLine (0.00s)
+=== RUN   TestGetLastResult_BeforeFirstCheck_Returns404ResourceNotFound
+    api_test.go:539: [REQ-API-005] status = 501, want 404; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestGetLastResult_BeforeFirstCheck_Returns404ResourceNotFound (0.00s)
+=== RUN   TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400
+=== RUN   TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/empty_id
+    api_test.go:567: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/whitespace_id
+    api_test.go:567: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/missing_id
+    api_test.go:567: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/empty_url
+    api_test.go:567: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/missing_url
+    api_test.go:567: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/unknown_field
+    api_test.go:567: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/malformed_json
+    api_test.go:567: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/empty_body
+    api_test.go:567: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400 (0.00s)
+    --- FAIL: TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/empty_id (0.00s)
+    --- FAIL: TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/whitespace_id (0.00s)
+    --- FAIL: TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/missing_id (0.00s)
+    --- FAIL: TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/empty_url (0.00s)
+    --- FAIL: TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/missing_url (0.00s)
+    --- FAIL: TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/unknown_field (0.00s)
+    --- FAIL: TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/malformed_json (0.00s)
+    --- FAIL: TestCreateResource_NEG001_EmptyOrMissingIDOrURL_Returns400/empty_body (0.00s)
+=== RUN   TestCreateResource_NEG002_DuplicateID_Returns409
+    api_test.go:582: [REQ-API-005] status = 501, want 409; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestCreateResource_NEG002_DuplicateID_Returns409 (0.00s)
+=== RUN   TestCreateResource_NEG003_InvalidURLSchemeOrHost_Returns400
+=== RUN   TestCreateResource_NEG003_InvalidURLSchemeOrHost_Returns400/ftp_scheme
+    api_test.go:605: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG003_InvalidURLSchemeOrHost_Returns400/file_scheme
+    api_test.go:605: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG003_InvalidURLSchemeOrHost_Returns400/missing_host
+    api_test.go:605: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG003_InvalidURLSchemeOrHost_Returns400/no_scheme
+    api_test.go:605: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestCreateResource_NEG003_InvalidURLSchemeOrHost_Returns400 (0.00s)
+    --- FAIL: TestCreateResource_NEG003_InvalidURLSchemeOrHost_Returns400/ftp_scheme (0.00s)
+    --- FAIL: TestCreateResource_NEG003_InvalidURLSchemeOrHost_Returns400/file_scheme (0.00s)
+    --- FAIL: TestCreateResource_NEG003_InvalidURLSchemeOrHost_Returns400/missing_host (0.00s)
+    --- FAIL: TestCreateResource_NEG003_InvalidURLSchemeOrHost_Returns400/no_scheme (0.00s)
+=== RUN   TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400
+=== RUN   TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/timeout_ms_zero
+    api_test.go:631: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/warning_threshold_ms_negative
+    api_test.go:631: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/interval_seconds_zero
+    api_test.go:631: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/timeout_ms_explicit_null
+    api_test.go:631: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/interval_seconds_explicit_null
+    api_test.go:631: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/warning_threshold_ms_explicit_null
+    api_test.go:631: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/timeout_ms_wrong_type_string
+    api_test.go:631: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400 (0.00s)
+    --- FAIL: TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/timeout_ms_zero (0.00s)
+    --- FAIL: TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/warning_threshold_ms_negative (0.00s)
+    --- FAIL: TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/interval_seconds_zero (0.00s)
+    --- FAIL: TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/timeout_ms_explicit_null (0.00s)
+    --- FAIL: TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/interval_seconds_explicit_null (0.00s)
+    --- FAIL: TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/warning_threshold_ms_explicit_null (0.00s)
+    --- FAIL: TestCreateResource_NEG004_NullOrNonPositiveNumbers_Returns400/timeout_ms_wrong_type_string (0.00s)
+=== RUN   TestCreateResource_NEG005_ThresholdInvariant_Returns422
+=== RUN   TestCreateResource_NEG005_ThresholdInvariant_Returns422/equal_explicit
+    api_test.go:654: [REQ-API-005] status = 501, want 422; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG005_ThresholdInvariant_Returns422/greater_explicit
+    api_test.go:654: [REQ-API-005] status = 501, want 422; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG005_ThresholdInvariant_Returns422/default_warning_800_>_timeout_500
+    api_test.go:654: [REQ-API-005] status = 501, want 422; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestCreateResource_NEG005_ThresholdInvariant_Returns422/default_warning_800_==_timeout_800
+    api_test.go:654: [REQ-API-005] status = 501, want 422; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestCreateResource_NEG005_ThresholdInvariant_Returns422 (0.00s)
+    --- FAIL: TestCreateResource_NEG005_ThresholdInvariant_Returns422/equal_explicit (0.00s)
+    --- FAIL: TestCreateResource_NEG005_ThresholdInvariant_Returns422/greater_explicit (0.00s)
+    --- FAIL: TestCreateResource_NEG005_ThresholdInvariant_Returns422/default_warning_800_>_timeout_500 (0.00s)
+    --- FAIL: TestCreateResource_NEG005_ThresholdInvariant_Returns422/default_warning_800_==_timeout_800 (0.00s)
+=== RUN   TestUnknownResourceID_NEG006_AllFourOperationsReturn404
+=== RUN   TestUnknownResourceID_NEG006_AllFourOperationsReturn404/getResourceById
+    api_test.go:681: [REQ-API-005] status = 501, want 404; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestUnknownResourceID_NEG006_AllFourOperationsReturn404/deleteResource
+    api_test.go:681: [REQ-API-005] status = 501, want 404; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestUnknownResourceID_NEG006_AllFourOperationsReturn404/runResourceCheck
+    api_test.go:681: [REQ-API-005] status = 501, want 404; body = "api: not implemented (TDD RED stub)\n"
+=== RUN   TestUnknownResourceID_NEG006_AllFourOperationsReturn404/getResourceLastResult
+    api_test.go:681: [REQ-API-005] status = 501, want 404; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestUnknownResourceID_NEG006_AllFourOperationsReturn404 (0.00s)
+    --- FAIL: TestUnknownResourceID_NEG006_AllFourOperationsReturn404/getResourceById (0.00s)
+    --- FAIL: TestUnknownResourceID_NEG006_AllFourOperationsReturn404/deleteResource (0.00s)
+    --- FAIL: TestUnknownResourceID_NEG006_AllFourOperationsReturn404/runResourceCheck (0.00s)
+    --- FAIL: TestUnknownResourceID_NEG006_AllFourOperationsReturn404/getResourceLastResult (0.00s)
+=== RUN   TestListResources_InvalidQueryParams_Returns400
+    api_test.go:691: [REQ-API-005] status = 501, want 400; body = "api: not implemented (TDD RED stub)\n"
+--- FAIL: TestListResources_InvalidQueryParams_Returns400 (0.00s)
+=== RUN   TestMiddleware_LogsEveryRequestAndError
+    api_test.go:706: precondition POST 201 failed: status=501 body="api: not implemented (TDD RED stub)\n"
+--- FAIL: TestMiddleware_LogsEveryRequestAndError (0.00s)
+=== RUN   TestMiddleware_RecoveryPreventsPanicCrashAndStackLeak
+    api_test.go:821: [REQ-API-005] WithRecovery did not catch panic from handler
+--- FAIL: TestMiddleware_RecoveryPreventsPanicCrashAndStackLeak (0.00s)
+=== RUN   TestWithLogging_LogsMethodPathStatusAndDuration
+    api_test.go:903: [PLAN §3.3] WithLogging recorded api.request=0 api.response=0, want 2 and 2 (raw="")
+--- FAIL: TestWithLogging_LogsMethodPathStatusAndDuration (0.00s)
+FAIL
+FAIL	github.com/Roma363/gouptime-pis/internal/api	0.027s
+=== RUN   TestLoadFile_MissingFile_ConfigError
+--- PASS: TestLoadFile_MissingFile_ConfigError (0.00s)
+=== RUN   TestLoadFile_UnreadableFile_ConfigError
+--- PASS: TestLoadFile_UnreadableFile_ConfigError (0.00s)
+=== RUN   TestLoadFile_PathIsDirectory_ConfigError
+--- PASS: TestLoadFile_PathIsDirectory_ConfigError (0.00s)
+=== RUN   TestLoadFile_MalformedJSON_ConfigError
+=== RUN   TestLoadFile_MalformedJSON_ConfigError/truncated
+=== RUN   TestLoadFile_MalformedJSON_ConfigError/trailing_comma
+=== RUN   TestLoadFile_MalformedJSON_ConfigError/not_an_object
+=== RUN   TestLoadFile_MalformedJSON_ConfigError/trailing_garbage
+=== RUN   TestLoadFile_MalformedJSON_ConfigError/empty_file
+--- PASS: TestLoadFile_MalformedJSON_ConfigError (0.00s)
+    --- PASS: TestLoadFile_MalformedJSON_ConfigError/truncated (0.00s)
+    --- PASS: TestLoadFile_MalformedJSON_ConfigError/trailing_comma (0.00s)
+    --- PASS: TestLoadFile_MalformedJSON_ConfigError/not_an_object (0.00s)
+    --- PASS: TestLoadFile_MalformedJSON_ConfigError/trailing_garbage (0.00s)
+    --- PASS: TestLoadFile_MalformedJSON_ConfigError/empty_file (0.00s)
+=== RUN   TestLoadFile_ResourcesMissingOrNull_ConfigError
+=== RUN   TestLoadFile_ResourcesMissingOrNull_ConfigError/resources_null
+=== RUN   TestLoadFile_ResourcesMissingOrNull_ConfigError/resources_object
+=== RUN   TestLoadFile_ResourcesMissingOrNull_ConfigError/no_resources_key
+--- PASS: TestLoadFile_ResourcesMissingOrNull_ConfigError (0.00s)
+    --- PASS: TestLoadFile_ResourcesMissingOrNull_ConfigError/resources_null (0.00s)
+    --- PASS: TestLoadFile_ResourcesMissingOrNull_ConfigError/resources_object (0.00s)
+    --- PASS: TestLoadFile_ResourcesMissingOrNull_ConfigError/no_resources_key (0.00s)
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/missing_id
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/empty_id
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/null_id
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/missing_url
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/empty_url
+=== RUN   TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/null_url
+--- PASS: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError (0.00s)
+    --- PASS: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/missing_id (0.00s)
+    --- PASS: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/empty_id (0.00s)
+    --- PASS: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/null_id (0.00s)
+    --- PASS: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/missing_url (0.00s)
+    --- PASS: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/empty_url (0.00s)
+    --- PASS: TestLoadFile_EmptyOrMissingIDOrURL_ConfigError/null_url (0.00s)
+=== RUN   TestLoadFile_InvalidSecondResource_FailsWhole
+--- PASS: TestLoadFile_InvalidSecondResource_FailsWhole (0.00s)
+=== RUN   TestLoadFile_DuplicateID_ConfigError
+--- PASS: TestLoadFile_DuplicateID_ConfigError (0.00s)
+=== RUN   TestLoadFile_InvalidURL_ConfigError
+=== RUN   TestLoadFile_InvalidURL_ConfigError/file_scheme
+=== RUN   TestLoadFile_InvalidURL_ConfigError/empty_host_http
+=== RUN   TestLoadFile_InvalidURL_ConfigError/empty_host_https
+=== RUN   TestLoadFile_InvalidURL_ConfigError/bad_syntax
+=== RUN   TestLoadFile_InvalidURL_ConfigError/space_in_host
+=== RUN   TestLoadFile_InvalidURL_ConfigError/garbage
+=== RUN   TestLoadFile_InvalidURL_ConfigError/ftp_scheme
+=== RUN   TestLoadFile_InvalidURL_ConfigError/ws_scheme
+=== RUN   TestLoadFile_InvalidURL_ConfigError/no_scheme
+=== RUN   TestLoadFile_InvalidURL_ConfigError/relative_path
+--- PASS: TestLoadFile_InvalidURL_ConfigError (0.01s)
+    --- PASS: TestLoadFile_InvalidURL_ConfigError/file_scheme (0.00s)
+    --- PASS: TestLoadFile_InvalidURL_ConfigError/empty_host_http (0.00s)
+    --- PASS: TestLoadFile_InvalidURL_ConfigError/empty_host_https (0.00s)
+    --- PASS: TestLoadFile_InvalidURL_ConfigError/bad_syntax (0.00s)
+    --- PASS: TestLoadFile_InvalidURL_ConfigError/space_in_host (0.00s)
+    --- PASS: TestLoadFile_InvalidURL_ConfigError/garbage (0.00s)
+    --- PASS: TestLoadFile_InvalidURL_ConfigError/ftp_scheme (0.00s)
+    --- PASS: TestLoadFile_InvalidURL_ConfigError/ws_scheme (0.00s)
+    --- PASS: TestLoadFile_InvalidURL_ConfigError/no_scheme (0.00s)
+    --- PASS: TestLoadFile_InvalidURL_ConfigError/relative_path (0.00s)
+=== RUN   TestLoadFile_ValidHTTPAndHTTPSURLs_Accepted
+--- PASS: TestLoadFile_ValidHTTPAndHTTPSURLs_Accepted (0.00s)
+=== RUN   TestLoadFile_DefaultsApplied
+--- PASS: TestLoadFile_DefaultsApplied (0.00s)
+=== RUN   TestLoadFile_DefaultsPerField
+=== RUN   TestLoadFile_DefaultsPerField/only_interval_missing
+=== RUN   TestLoadFile_DefaultsPerField/only_timeout_missing
+=== RUN   TestLoadFile_DefaultsPerField/only_warning_missing
+=== RUN   TestLoadFile_DefaultsPerField/all_explicit
+--- PASS: TestLoadFile_DefaultsPerField (0.00s)
+    --- PASS: TestLoadFile_DefaultsPerField/only_interval_missing (0.00s)
+    --- PASS: TestLoadFile_DefaultsPerField/only_timeout_missing (0.00s)
+    --- PASS: TestLoadFile_DefaultsPerField/only_warning_missing (0.00s)
+    --- PASS: TestLoadFile_DefaultsPerField/all_explicit (0.00s)
+=== RUN   TestLoadFile_MultipleResourcesPreserveOrder
+--- PASS: TestLoadFile_MultipleResourcesPreserveOrder (0.00s)
+=== RUN   TestLoadFile_NullNumericFields_ConfigError
+=== RUN   TestLoadFile_NullNumericFields_ConfigError/interval_seconds
+=== RUN   TestLoadFile_NullNumericFields_ConfigError/timeout_ms
+=== RUN   TestLoadFile_NullNumericFields_ConfigError/warning_threshold_ms
+--- PASS: TestLoadFile_NullNumericFields_ConfigError (0.00s)
+    --- PASS: TestLoadFile_NullNumericFields_ConfigError/interval_seconds (0.00s)
+    --- PASS: TestLoadFile_NullNumericFields_ConfigError/timeout_ms (0.00s)
+    --- PASS: TestLoadFile_NullNumericFields_ConfigError/warning_threshold_ms (0.00s)
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/interval_seconds=0
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/interval_seconds=-1
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/interval_seconds=-5
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/timeout_ms=0
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/timeout_ms=-1
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/timeout_ms=-5
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/warning_threshold_ms=0
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/warning_threshold_ms=-1
+=== RUN   TestLoadFile_NonPositiveNumericFields_ConfigError/warning_threshold_ms=-5
+--- PASS: TestLoadFile_NonPositiveNumericFields_ConfigError (0.01s)
+    --- PASS: TestLoadFile_NonPositiveNumericFields_ConfigError/interval_seconds=0 (0.00s)
+    --- PASS: TestLoadFile_NonPositiveNumericFields_ConfigError/interval_seconds=-1 (0.00s)
+    --- PASS: TestLoadFile_NonPositiveNumericFields_ConfigError/interval_seconds=-5 (0.00s)
+    --- PASS: TestLoadFile_NonPositiveNumericFields_ConfigError/timeout_ms=0 (0.00s)
+    --- PASS: TestLoadFile_NonPositiveNumericFields_ConfigError/timeout_ms=-1 (0.00s)
+    --- PASS: TestLoadFile_NonPositiveNumericFields_ConfigError/timeout_ms=-5 (0.00s)
+    --- PASS: TestLoadFile_NonPositiveNumericFields_ConfigError/warning_threshold_ms=0 (0.00s)
+    --- PASS: TestLoadFile_NonPositiveNumericFields_ConfigError/warning_threshold_ms=-1 (0.00s)
+    --- PASS: TestLoadFile_NonPositiveNumericFields_ConfigError/warning_threshold_ms=-5 (0.00s)
+=== RUN   TestLoadFile_WarningNotLessThanTimeout_ConfigError
+=== RUN   TestLoadFile_WarningNotLessThanTimeout_ConfigError/warning_eq_timeout
+=== RUN   TestLoadFile_WarningNotLessThanTimeout_ConfigError/warning_gt_timeout
+=== RUN   TestLoadFile_WarningNotLessThanTimeout_ConfigError/explicit_timeout_500_default_warning_800
+=== RUN   TestLoadFile_WarningNotLessThanTimeout_ConfigError/explicit_timeout_800_default_warning_800
+=== RUN   TestLoadFile_WarningNotLessThanTimeout_ConfigError/default_timeout_2000_explicit_warning_2000
+--- PASS: TestLoadFile_WarningNotLessThanTimeout_ConfigError (0.00s)
+    --- PASS: TestLoadFile_WarningNotLessThanTimeout_ConfigError/warning_eq_timeout (0.00s)
+    --- PASS: TestLoadFile_WarningNotLessThanTimeout_ConfigError/warning_gt_timeout (0.00s)
+    --- PASS: TestLoadFile_WarningNotLessThanTimeout_ConfigError/explicit_timeout_500_default_warning_800 (0.00s)
+    --- PASS: TestLoadFile_WarningNotLessThanTimeout_ConfigError/explicit_timeout_800_default_warning_800 (0.00s)
+    --- PASS: TestLoadFile_WarningNotLessThanTimeout_ConfigError/default_timeout_2000_explicit_warning_2000 (0.00s)
+=== RUN   TestLoadFile_WarningJustBelowTimeout_Accepted
+--- PASS: TestLoadFile_WarningJustBelowTimeout_Accepted (0.00s)
+=== RUN   TestLoadFile_WrongTypes_ConfigError
+=== RUN   TestLoadFile_WrongTypes_ConfigError/id_as_number
+=== RUN   TestLoadFile_WrongTypes_ConfigError/url_as_bool
+=== RUN   TestLoadFile_WrongTypes_ConfigError/timeout_as_string
+=== RUN   TestLoadFile_WrongTypes_ConfigError/interval_fractional
+--- PASS: TestLoadFile_WrongTypes_ConfigError (0.00s)
+    --- PASS: TestLoadFile_WrongTypes_ConfigError/id_as_number (0.00s)
+    --- PASS: TestLoadFile_WrongTypes_ConfigError/url_as_bool (0.00s)
+    --- PASS: TestLoadFile_WrongTypes_ConfigError/timeout_as_string (0.00s)
+    --- PASS: TestLoadFile_WrongTypes_ConfigError/interval_fractional (0.00s)
+=== RUN   TestLoadFile_UnknownFields_ConfigError
+=== RUN   TestLoadFile_UnknownFields_ConfigError/unknown_resource_field
+=== RUN   TestLoadFile_UnknownFields_ConfigError/unknown_root_field
+--- PASS: TestLoadFile_UnknownFields_ConfigError (0.00s)
+    --- PASS: TestLoadFile_UnknownFields_ConfigError/unknown_resource_field (0.00s)
+    --- PASS: TestLoadFile_UnknownFields_ConfigError/unknown_root_field (0.00s)
+=== RUN   TestParse_ValidAndInvalid
+--- PASS: TestParse_ValidAndInvalid (0.00s)
+=== RUN   TestLoadFile_InvalidConfig_NoHTTPRequests
+--- PASS: TestLoadFile_InvalidConfig_NoHTTPRequests (0.08s)
+=== RUN   TestConfigError_Contract
+--- PASS: TestConfigError_Contract (0.00s)
+PASS
+ok  	github.com/Roma363/gouptime-pis/internal/config	1.141s
+=== RUN   TestEvaluateStatus_LatencyBoundaries
+=== RUN   TestEvaluateStatus_LatencyBoundaries/latency_0_UP
+=== RUN   TestEvaluateStatus_LatencyBoundaries/latency_eq_warning_800_UP
+=== RUN   TestEvaluateStatus_LatencyBoundaries/latency_warning_plus_1_801_DEGRADED
+=== RUN   TestEvaluateStatus_LatencyBoundaries/latency_eq_timeout_2000_DEGRADED
+=== RUN   TestEvaluateStatus_LatencyBoundaries/latency_timeout_plus_1_2001_DOWN
+=== RUN   TestEvaluateStatus_LatencyBoundaries/latency_far_above_timeout_DOWN
+--- PASS: TestEvaluateStatus_LatencyBoundaries (0.00s)
+    --- PASS: TestEvaluateStatus_LatencyBoundaries/latency_0_UP (0.00s)
+    --- PASS: TestEvaluateStatus_LatencyBoundaries/latency_eq_warning_800_UP (0.00s)
+    --- PASS: TestEvaluateStatus_LatencyBoundaries/latency_warning_plus_1_801_DEGRADED (0.00s)
+    --- PASS: TestEvaluateStatus_LatencyBoundaries/latency_eq_timeout_2000_DEGRADED (0.00s)
+    --- PASS: TestEvaluateStatus_LatencyBoundaries/latency_timeout_plus_1_2001_DOWN (0.00s)
+    --- PASS: TestEvaluateStatus_LatencyBoundaries/latency_far_above_timeout_DOWN (0.00s)
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_199_DOWN
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_200_UP
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_204_UP
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_304_final_UP
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_399_UP
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_399_slow_DEGRADED
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_400_DOWN
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_404_DOWN
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_500_DOWN
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_503_slow_DOWN_not_DEGRADED
+=== RUN   TestEvaluateStatus_HTTPCodeBoundaries/code_100_DOWN
+--- PASS: TestEvaluateStatus_HTTPCodeBoundaries (0.00s)
+    --- PASS: TestEvaluateStatus_HTTPCodeBoundaries/code_199_DOWN (0.00s)
+    --- PASS: TestEvaluateStatus_HTTPCodeBoundaries/code_200_UP (0.00s)
+    --- PASS: TestEvaluateStatus_HTTPCodeBoundaries/code_204_UP (0.00s)
+    --- PASS: TestEvaluateStatus_HTTPCodeBoundaries/code_304_final_UP (0.00s)
+    --- PASS: TestEvaluateStatus_HTTPCodeBoundaries/code_399_UP (0.00s)
+    --- PASS: TestEvaluateStatus_HTTPCodeBoundaries/code_399_slow_DEGRADED (0.00s)
+    --- PASS: TestEvaluateStatus_HTTPCodeBoundaries/code_400_DOWN (0.00s)
+    --- PASS: TestEvaluateStatus_HTTPCodeBoundaries/code_404_DOWN (0.00s)
+    --- PASS: TestEvaluateStatus_HTTPCodeBoundaries/code_500_DOWN (0.00s)
+    --- PASS: TestEvaluateStatus_HTTPCodeBoundaries/code_503_slow_DOWN_not_DEGRADED (0.00s)
+    --- PASS: TestEvaluateStatus_HTTPCodeBoundaries/code_100_DOWN (0.00s)
+=== RUN   TestEvaluateStatus_ErrorsAreDown
+=== RUN   TestEvaluateStatus_ErrorsAreDown/network_error_code_0_DOWN
+=== RUN   TestEvaluateStatus_ErrorsAreDown/timeout_error_code_0_DOWN
+=== RUN   TestEvaluateStatus_ErrorsAreDown/redirect_limit_error_code_0_DOWN
+=== RUN   TestEvaluateStatus_ErrorsAreDown/error_dominates_over_200_fast
+=== RUN   TestEvaluateStatus_ErrorsAreDown/code_0_without_error_DOWN
+--- PASS: TestEvaluateStatus_ErrorsAreDown (0.00s)
+    --- PASS: TestEvaluateStatus_ErrorsAreDown/network_error_code_0_DOWN (0.00s)
+    --- PASS: TestEvaluateStatus_ErrorsAreDown/timeout_error_code_0_DOWN (0.00s)
+    --- PASS: TestEvaluateStatus_ErrorsAreDown/redirect_limit_error_code_0_DOWN (0.00s)
+    --- PASS: TestEvaluateStatus_ErrorsAreDown/error_dominates_over_200_fast (0.00s)
+    --- PASS: TestEvaluateStatus_ErrorsAreDown/code_0_without_error_DOWN (0.00s)
+=== RUN   TestEvaluateStatus_BDDScenarios
+=== RUN   TestEvaluateStatus_BDDScenarios/BDD-001_200_650ms_UP
+=== RUN   TestEvaluateStatus_BDDScenarios/BDD-002_final_200_1200ms_DEGRADED
+=== RUN   TestEvaluateStatus_BDDScenarios/BDD-003_timeout_DOWN
+=== RUN   TestEvaluateStatus_BDDScenarios/BDD-003_redirect_error_DOWN
+--- PASS: TestEvaluateStatus_BDDScenarios (0.00s)
+    --- PASS: TestEvaluateStatus_BDDScenarios/BDD-001_200_650ms_UP (0.00s)
+    --- PASS: TestEvaluateStatus_BDDScenarios/BDD-002_final_200_1200ms_DEGRADED (0.00s)
+    --- PASS: TestEvaluateStatus_BDDScenarios/BDD-003_timeout_DOWN (0.00s)
+    --- PASS: TestEvaluateStatus_BDDScenarios/BDD-003_redirect_error_DOWN (0.00s)
+=== RUN   TestEvaluateStatus_UsesResourceThresholds
+=== RUN   TestEvaluateStatus_UsesResourceThresholds/custom_eq_warning_100_UP
+=== RUN   TestEvaluateStatus_UsesResourceThresholds/custom_warning_plus_1_DEGRADED
+=== RUN   TestEvaluateStatus_UsesResourceThresholds/custom_eq_timeout_300_DEGRADED
+=== RUN   TestEvaluateStatus_UsesResourceThresholds/custom_timeout_plus_1_DOWN
+=== RUN   TestEvaluateStatus_UsesResourceThresholds/big_thresholds_1500_UP
+--- PASS: TestEvaluateStatus_UsesResourceThresholds (0.00s)
+    --- PASS: TestEvaluateStatus_UsesResourceThresholds/custom_eq_warning_100_UP (0.00s)
+    --- PASS: TestEvaluateStatus_UsesResourceThresholds/custom_warning_plus_1_DEGRADED (0.00s)
+    --- PASS: TestEvaluateStatus_UsesResourceThresholds/custom_eq_timeout_300_DEGRADED (0.00s)
+    --- PASS: TestEvaluateStatus_UsesResourceThresholds/custom_timeout_plus_1_DOWN (0.00s)
+    --- PASS: TestEvaluateStatus_UsesResourceThresholds/big_thresholds_1500_UP (0.00s)
+=== RUN   TestEvaluateStatus_AlwaysInStableSet
+--- PASS: TestEvaluateStatus_AlwaysInStableSet (0.00s)
+=== RUN   TestDomainConstants
+--- PASS: TestDomainConstants (0.00s)
+PASS
+ok  	github.com/Roma363/gouptime-pis/internal/domain	1.019s
+=== RUN   TestEvent_JSONFormat_UTC
+--- PASS: TestEvent_JSONFormat_UTC (0.00s)
+=== RUN   TestEvent_LevelFiltering
+--- PASS: TestEvent_LevelFiltering (0.00s)
+=== RUN   TestNew_WritesToStderrAndFile
+--- PASS: TestNew_WritesToStderrAndFile (0.00s)
+=== RUN   TestNew_FileAppends
+--- PASS: TestNew_FileAppends (0.00s)
+=== RUN   TestNew_InvalidFilePath_Error
+--- PASS: TestNew_InvalidFilePath_Error (0.00s)
+=== RUN   TestLogger_NeverWritesToStdout
+--- PASS: TestLogger_NeverWritesToStdout (0.00s)
+=== RUN   TestNew_NilStderr_DefaultsToStderrNotStdout
+--- PASS: TestNew_NilStderr_DefaultsToStderrNotStdout (0.00s)
+=== RUN   TestEvent_ConcurrentWrites_NoInterleaving
+--- PASS: TestEvent_ConcurrentWrites_NoInterleaving (0.06s)
+PASS
+ok  	github.com/Roma363/gouptime-pis/internal/logger	1.088s
+=== RUN   TestCheck_OK_UP_FullResult
+--- PASS: TestCheck_OK_UP_FullResult (0.03s)
+=== RUN   TestCheck_ServerError_DOWN_NoRetry
+=== RUN   TestCheck_ServerError_DOWN_NoRetry/400
+=== RUN   TestCheck_ServerError_DOWN_NoRetry/404
+=== RUN   TestCheck_ServerError_DOWN_NoRetry/500
+=== RUN   TestCheck_ServerError_DOWN_NoRetry/503
+--- PASS: TestCheck_ServerError_DOWN_NoRetry (0.10s)
+    --- PASS: TestCheck_ServerError_DOWN_NoRetry/400 (0.02s)
+    --- PASS: TestCheck_ServerError_DOWN_NoRetry/404 (0.02s)
+    --- PASS: TestCheck_ServerError_DOWN_NoRetry/500 (0.03s)
+    --- PASS: TestCheck_ServerError_DOWN_NoRetry/503 (0.03s)
+=== RUN   TestCheck_SlowWithinTimeout_DEGRADED
+--- PASS: TestCheck_SlowWithinTimeout_DEGRADED (0.27s)
+=== RUN   TestCheck_Timeout_DOWN_Code0_Cancelled
+--- PASS: TestCheck_Timeout_DOWN_Code0_Cancelled (0.31s)
+=== RUN   TestCheck_ConnectionRefused_DOWN_Code0
+--- PASS: TestCheck_ConnectionRefused_DOWN_Code0 (0.01s)
+=== RUN   TestCheck_ConnectionReset_DOWN_Code0_NoRetry
+--- PASS: TestCheck_ConnectionReset_DOWN_Code0_NoRetry (0.01s)
+=== RUN   TestCheck_HTTPS_UP
+--- PASS: TestCheck_HTTPS_UP (0.02s)
+=== RUN   TestCheck_BodyIndependence
+=== RUN   TestCheck_BodyIndependence/empty
+=== RUN   TestCheck_BodyIndependence/json
+=== RUN   TestCheck_BodyIndependence/html
+=== RUN   TestCheck_BodyIndependence/large
+--- PASS: TestCheck_BodyIndependence (0.05s)
+    --- PASS: TestCheck_BodyIndependence/empty (0.00s)
+    --- PASS: TestCheck_BodyIndependence/json (0.01s)
+    --- PASS: TestCheck_BodyIndependence/html (0.01s)
+    --- PASS: TestCheck_BodyIndependence/large (0.02s)
+=== RUN   TestCheck_RedirectsUpToLimit_FinalResponse
+=== RUN   TestCheck_RedirectsUpToLimit_FinalResponse/0_redirects
+=== RUN   TestCheck_RedirectsUpToLimit_FinalResponse/1_redirects
+=== RUN   TestCheck_RedirectsUpToLimit_FinalResponse/2_redirects
+=== RUN   TestCheck_RedirectsUpToLimit_FinalResponse/3_redirects
+--- PASS: TestCheck_RedirectsUpToLimit_FinalResponse (0.04s)
+    --- PASS: TestCheck_RedirectsUpToLimit_FinalResponse/0_redirects (0.00s)
+    --- PASS: TestCheck_RedirectsUpToLimit_FinalResponse/1_redirects (0.01s)
+    --- PASS: TestCheck_RedirectsUpToLimit_FinalResponse/2_redirects (0.01s)
+    --- PASS: TestCheck_RedirectsUpToLimit_FinalResponse/3_redirects (0.01s)
+=== RUN   TestCheck_RedirectToServerError_UsesFinalCode
+--- PASS: TestCheck_RedirectToServerError_UsesFinalCode (0.01s)
+=== RUN   TestCheck_BDD002_RedirectThenSlow_DEGRADED
+--- PASS: TestCheck_BDD002_RedirectThenSlow_DEGRADED (0.26s)
+=== RUN   TestCheck_FourRedirects_DOWN_Code0
+--- PASS: TestCheck_FourRedirects_DOWN_Code0 (0.01s)
+=== RUN   TestCheck_RedirectLoop_DOWN_Code0
+--- PASS: TestCheck_RedirectLoop_DOWN_Code0 (0.01s)
+=== RUN   TestCheck_ContextCancelled_AbortsImmediately
+--- PASS: TestCheck_ContextCancelled_AbortsImmediately (0.01s)
+=== RUN   TestCheck_LogsProbeEvents
+--- PASS: TestCheck_LogsProbeEvents (0.01s)
+=== RUN   TestCheck_ConcurrentUse_RaceFree
+--- PASS: TestCheck_ConcurrentUse_RaceFree (0.02s)
+PASS
+ok  	github.com/Roma363/gouptime-pis/internal/probe	2.192s
+=== RUN   TestReport_SingleLineSevenFields
+--- PASS: TestReport_SingleLineSevenFields (0.00s)
+=== RUN   TestReport_TimestampRFC3339UTC
+--- PASS: TestReport_TimestampRFC3339UTC (0.00s)
+=== RUN   TestReport_DownResultKeepsZeroAndError
+--- PASS: TestReport_DownResultKeepsZeroAndError (0.00s)
+=== RUN   TestReport_EscapesSpecialCharacters
+--- PASS: TestReport_EscapesSpecialCharacters (0.00s)
+=== RUN   TestReport_OneLinePerCall
+--- PASS: TestReport_OneLinePerCall (0.00s)
+=== RUN   TestReport_WriterErrorPropagated
+--- PASS: TestReport_WriterErrorPropagated (0.00s)
+=== RUN   TestReport_ConcurrentWrites_NoInterleaving
+--- PASS: TestReport_ConcurrentWrites_NoInterleaving (0.10s)
+=== RUN   TestNewStdout_WritesToStdout
+--- PASS: TestNewStdout_WritesToStdout (0.00s)
+PASS
+ok  	github.com/Roma363/gouptime-pis/internal/reporter	1.121s
+=== RUN   TestScheduler_SlowResourceDoesNotBlockFast
+--- PASS: TestScheduler_SlowResourceDoesNotBlockFast (0.40s)
+=== RUN   TestScheduler_IndividualIntervals
+--- PASS: TestScheduler_IndividualIntervals (0.60s)
+=== RUN   TestScheduler_EachCheckReportedOnceUnchanged
+--- PASS: TestScheduler_EachCheckReportedOnceUnchanged (0.30s)
+=== RUN   TestScheduler_ShutdownCancelsActiveChecksImmediately
+--- PASS: TestScheduler_ShutdownCancelsActiveChecksImmediately (0.16s)
+=== RUN   TestScheduler_NoGoroutineLeak
+--- PASS: TestScheduler_NoGoroutineLeak (0.10s)
+=== RUN   TestScheduler_EmptyResources_ShutdownOK
+--- PASS: TestScheduler_EmptyResources_ShutdownOK (0.00s)
+=== RUN   TestScheduler_AddResourceAfterStart
+--- PASS: TestScheduler_AddResourceAfterStart (0.20s)
+=== RUN   TestScheduler_RemoveResourceStopsOnlyThatWorker
+--- PASS: TestScheduler_RemoveResourceStopsOnlyThatWorker (0.40s)
+=== RUN   TestScheduler_LogsLifecycleEvents
+--- PASS: TestScheduler_LogsLifecycleEvents (0.06s)
+PASS
+ok  	github.com/Roma363/gouptime-pis/internal/scheduler	3.249s
+=== RUN   TestMemoryStore_CreateAndGet_ReturnsCopy
+    memory_test.go:69: [REQ-API-002] Create valid resource failed: store: not implemented (TDD RED stub)
+--- FAIL: TestMemoryStore_CreateAndGet_ReturnsCopy (0.00s)
+=== RUN   TestMemoryStore_List_EmptyNonNilAndContainsAll
+    memory_test.go:99: [REQ-API-001] List() on empty store returned nil slice, want non-nil empty []domain.Resource{}
+--- FAIL: TestMemoryStore_List_EmptyNonNilAndContainsAll (0.00s)
+=== RUN   TestMemoryStore_CreateDuplicateID_ReturnsErrDuplicateID
+    memory_test.go:142: first Create failed: store: not implemented (TDD RED stub)
+--- FAIL: TestMemoryStore_CreateDuplicateID_ReturnsErrDuplicateID (0.00s)
+=== RUN   TestMemoryStore_GetUnknownID_ReturnsErrNotFound
+    memory_test.go:166: [REQ-API-001/NEG-006] Get unknown id: got err=store: not implemented (TDD RED stub), want errors.Is(err, domain.ErrNotFound)
+--- FAIL: TestMemoryStore_GetUnknownID_ReturnsErrNotFound (0.00s)
+=== RUN   TestMemoryStore_Delete_RemovesResourceAndStaleResult
+    memory_test.go:178: [REQ-API-003/NEG-006] Delete unknown id: got err=store: not implemented (TDD RED stub), want domain.ErrNotFound
+--- FAIL: TestMemoryStore_Delete_RemovesResourceAndStaleResult (0.00s)
+=== RUN   TestMemoryStore_SaveAndLastResult_Lifecycle
+    memory_test.go:216: [REQ-API-004/NEG-006] LastResult for unknown resource: got err=store: not implemented (TDD RED stub), want domain.ErrNotFound (not ErrResultNotFound)
+--- FAIL: TestMemoryStore_SaveAndLastResult_Lifecycle (0.00s)
+=== RUN   TestMemoryStore_LogsStoreEvents
+    memory_test.go:273: Create failed: store: not implemented (TDD RED stub)
+--- FAIL: TestMemoryStore_LogsStoreEvents (0.00s)
+=== RUN   TestMemoryStore_ConcurrentAccess_RaceFree
+    memory_test.go:318: setup Create stable-0: store: not implemented (TDD RED stub)
+--- FAIL: TestMemoryStore_ConcurrentAccess_RaceFree (0.00s)
+FAIL
+FAIL	github.com/Roma363/gouptime-pis/internal/store	0.016s
+=== RUN   TestContract_POS001_POS002_POS006_ResourceLifecycle
+    contract_test.go:152: [POS-002] empty GET /api/v1/resources status = 501, want 200 (body="api: not implemented (TDD RED stub)\n")
+--- FAIL: TestContract_POS001_POS002_POS006_ResourceLifecycle (0.08s)
+=== RUN   TestContract_POS003_BDD001_SyncCheckUP_UpdatesLastResultAndStdoutJSONL
+    contract_test.go:230: setup POST resource status = 501, want 201 (body="api: not implemented (TDD RED stub)\n")
+--- FAIL: TestContract_POS003_BDD001_SyncCheckUP_UpdatesLastResultAndStdoutJSONL (0.06s)
+=== RUN   TestContract_POS004_BDD002_RedirectAndLatencyDEGRADED
+    contract_test.go:297: setup POST resource status = 501, want 201 (body="api: not implemented (TDD RED stub)\n")
+--- FAIL: TestContract_POS004_BDD002_RedirectAndLatencyDEGRADED (0.03s)
+=== RUN   TestContract_POS005_BDD003_TimeoutAndRedirectLimitDOWN
+    contract_test.go:340: setup timeout resource status = 501, want 201 (body="api: not implemented (TDD RED stub)\n")
+--- FAIL: TestContract_POS005_BDD003_TimeoutAndRedirectLimitDOWN (0.03s)
+=== RUN   TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI
+=== RUN   TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-001-empty-id
+    contract_test.go:421: [NEG-001-empty-id] status = 501, want 400 (body="api: not implemented (TDD RED stub)\n")
+=== RUN   TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-002-duplicate-id
+    contract_test.go:416: [NEG-002-duplicate-id] setup POST existing resource status = 501, want 201 (body="api: not implemented (TDD RED stub)\n")
+=== RUN   TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-003-ftp-scheme
+    contract_test.go:421: [NEG-003-ftp-scheme] status = 501, want 400 (body="api: not implemented (TDD RED stub)\n")
+=== RUN   TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-004-timeout-zero
+    contract_test.go:421: [NEG-004-timeout-zero] status = 501, want 400 (body="api: not implemented (TDD RED stub)\n")
+=== RUN   TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-004-explicit-null
+    contract_test.go:421: [NEG-004-explicit-null] status = 501, want 400 (body="api: not implemented (TDD RED stub)\n")
+=== RUN   TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-005-threshold-ge-timeout
+    contract_test.go:421: [NEG-005-threshold-ge-timeout] status = 501, want 422 (body="api: not implemented (TDD RED stub)\n")
+=== RUN   TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-005-default-threshold-ge-timeout
+    contract_test.go:421: [NEG-005-default-threshold-ge-timeout] status = 501, want 422 (body="api: not implemented (TDD RED stub)\n")
+=== RUN   TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-006-get-unknown
+    contract_test.go:421: [NEG-006-get-unknown] status = 501, want 404 (body="api: not implemented (TDD RED stub)\n")
+=== RUN   TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-006-delete-unknown
+    contract_test.go:421: [NEG-006-delete-unknown] status = 501, want 404 (body="api: not implemented (TDD RED stub)\n")
+=== RUN   TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-006-check-unknown
+    contract_test.go:421: [NEG-006-check-unknown] status = 501, want 404 (body="api: not implemented (TDD RED stub)\n")
+=== RUN   TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-006-results-unknown
+    contract_test.go:421: [NEG-006-results-unknown] status = 501, want 404 (body="api: not implemented (TDD RED stub)\n")
+=== NAME  TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI
+    contract_test.go:455: [PLAN §3.3] api.response logged = 0, want >= 12
+--- FAIL: TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI (0.12s)
+    --- FAIL: TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-001-empty-id (0.00s)
+    --- FAIL: TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-002-duplicate-id (0.00s)
+    --- FAIL: TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-003-ftp-scheme (0.00s)
+    --- FAIL: TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-004-timeout-zero (0.00s)
+    --- FAIL: TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-004-explicit-null (0.00s)
+    --- FAIL: TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-005-threshold-ge-timeout (0.00s)
+    --- FAIL: TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-005-default-threshold-ge-timeout (0.00s)
+    --- FAIL: TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-006-get-unknown (0.00s)
+    --- FAIL: TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-006-delete-unknown (0.00s)
+    --- FAIL: TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-006-check-unknown (0.00s)
+    --- FAIL: TestContract_NEG001_to_NEG006_AllErrorResponsesConformToOpenAPI/NEG-006-results-unknown (0.00s)
+=== RUN   TestCorePipeline_StdoutJSONLIsolatedFromSystemLogs
+--- PASS: TestCorePipeline_StdoutJSONLIsolatedFromSystemLogs (0.73s)
+=== RUN   TestCorePipeline_FailFast_InvalidConfig_NoHTTPRequests
+--- PASS: TestCorePipeline_FailFast_InvalidConfig_NoHTTPRequests (0.11s)
+=== RUN   TestCorePipeline_GracefulShutdownCancelsInFlightHTTP
+--- PASS: TestCorePipeline_GracefulShutdownCancelsInFlightHTTP (0.02s)
+=== RUN   TestOpenAPIContract_MetadataAndSixOperations
+--- PASS: TestOpenAPIContract_MetadataAndSixOperations (0.00s)
+=== RUN   TestOpenAPIContract_ErrorResponseSchemaDefinition
+--- PASS: TestOpenAPIContract_ErrorResponseSchemaDefinition (0.00s)
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_empty_id
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_missing_id
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_empty_url
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_missing_url
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-003_unsupported_ftp_scheme
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-003_missing_url_host
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-003_malformed_non-http_url
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_zero_timeout_ms
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_negative_warning_threshold_ms
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_null_timeout_ms
+=== RUN   TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_null_interval_seconds
+--- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError (0.01s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_empty_id (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_missing_id (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_empty_url (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-001_missing_url (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-003_unsupported_ftp_scheme (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-003_missing_url_host (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-003_malformed_non-http_url (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_zero_timeout_ms (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_negative_warning_threshold_ms (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_null_timeout_ms (0.00s)
+    --- PASS: TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError/NEG-004_null_interval_seconds (0.00s)
+=== RUN   TestOpenAPIContract_NEG002_NEG005_NEG006_ErrorResponsesAndDefaults
+--- PASS: TestOpenAPIContract_NEG002_NEG005_NEG006_ErrorResponsesAndDefaults (0.00s)
+=== RUN   TestOpenAPIContract_POS_And_BDD_ExamplesConformToSchemas
+--- PASS: TestOpenAPIContract_POS_And_BDD_ExamplesConformToSchemas (0.00s)
+FAIL
+FAIL	github.com/Roma363/gouptime-pis/tests	1.199s
+FAIL

@@ -70,7 +70,7 @@
 
 | Operation ID | HTTP-метод та URI | Параметри | Request Body | Response Schema (Успіх) | Коди стану HTTP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `listResources` | `GET /api/v1/resources` | — | — | `Resource[]` (масив ресурсів) | `200 OK` |
+| `listResources` | `GET /api/v1/resources` | — | — | `Resource[]` (масив ресурсів) | `200 OK`<br>`400 Bad Request` |
 | `createResource` | `POST /api/v1/resources` | — | `ResourceCreateRequest` | `Resource` | `201 Created`<br>`400 Bad Request`<br>`409 Conflict`<br>`422 Unprocessable Entity` |
 | `getResourceById` | `GET /api/v1/resources/{id}` | Path: `id` (`string`, required) | — | `Resource` | `200 OK`<br>`404 Not Found` |
 | `deleteResource` | `DELETE /api/v1/resources/{id}` | Path: `id` (`string`, required) | — | Порожнє тіло | `204 No Content`<br>`404 Not Found` |
@@ -78,6 +78,13 @@
 | `getResourceLastResult` | `GET /api/v1/resources/{id}/results` | Path: `id` (`string`, required) | — | `CheckResult` | `200 OK`<br>`404 Not Found` |
 
 *Примітка щодо семантики `POST /api/v1/resources/{id}/checks`:* якщо цільовий зовнішній ресурс недоступний (тайм-аут або код 500), сам REST API `GoUptime` успішно виконує операцію перевірки та повертає HTTP-код `200 OK` із об'єктом `CheckResult`, де поле `"status": "DOWN"`. Код `404 Not Found` повертається лише тоді, коли ресурс із заданим `{id}` не зареєстрований у `GoUptime`.
+
+### 3.1. Узгоджені runtime-рішення реалізації REST API (Етап 0, Лабораторна №5)
+
+1. **Конфігурація адреси прослуховування HTTP-сервера:** адреса bind задається CLI-прапором `--addr` або змінною середовища `GOUPTIME_ADDR` зі значенням за замовчуванням `127.0.0.1:8080`. Схема локального файлу `config.json` (`REQ-F-001`) залишається незмінною.
+2. **Поведінка `GET /api/v1/resources/{id}/results` до першої завершеної перевірки:** якщо ресурс із заданим `id` зареєстрований у пам'яті, але ще не має жодного завершеного `CheckResult`, повертається `404 Not Found` у єдиному форматі `ErrorResponse` (`code: "RESOURCE_NOT_FOUND"`, інформативне поле `message` про відсутність результатів перевірки для цього ресурсу). Це повністю узгоджено зі `spec/openapi.yaml` без зміни контракту.
+3. **Побічні ефекти синхронної перевірки `POST /api/v1/resources/{id}/checks`:** кожна завершена синхронна перевірка (а) оновлює `LastResult` ресурсу в оперативній пам'яті для `GET /api/v1/resources/{id}/results`, (б) записує рівно один JSONL-рядок `CheckResult` у `stdout` (`REQ-F-013`, потокобезпечно за `REQ-NF-003`) та (в) фіксується структурованим системним логером (`stderr` / лог-файл, окремо від `stdout`).
+4. **Єдине джерело істини контракту (SSOT):** еталоном форматів, прикладів і кодів відповідей є `spec/openapi.yaml`.
 
 ---
 
@@ -106,7 +113,7 @@
 | HTTP-код | Значення `code` в `ErrorResponse` | Умова виникнення (згідно з SRS) | Пов'язана вимога |
 | :--- | :--- | :--- | :--- |
 | `400 Bad Request` | `VALIDATION_ERROR` | Відсутні або порожні `id`/`url`; передано `null`; числові параметри `<= 0`; некоректна схема URL (наприклад, `ftp://`). | `REQ-F-002`, `REQ-F-004`, `REQ-F-006` |
-| `404 Not Found` | `RESOURCE_NOT_FOUND` | Звернення за `id`, який відсутній в оперативній пам'яті сервісу. | `REQ-API-001`, `REQ-API-003`, `REQ-API-004` |
+| `404 Not Found` | `RESOURCE_NOT_FOUND` | Звернення за `id`, який відсутній в оперативній пам'яті сервісу, або запит `GET /api/v1/resources/{id}/results` до завершення першої перевірки ресурсу. | `REQ-API-001`, `REQ-API-003`, `REQ-API-004` |
 | `409 Conflict` | `DUPLICATE_RESOURCE_ID` | Спроба створити ресурс із `id`, що вже зареєстрований у пам'яті. | `REQ-F-003`, `REQ-API-002` |
 | `422 Unprocessable Entity` | `CONFIG_ERROR` | Типи даних валідні, але порушено доменний інваріант: `warning_threshold_ms >= timeout_ms`. | `REQ-F-006`, `REQ-API-002` |
 
@@ -195,7 +202,7 @@ curl --max-time 5 -i -sS -X GET http://127.0.0.1:4010/api/v1/resources \
 ```bash
 curl --max-time 5 -i -sS -X GET http://127.0.0.1:4010/api/v1/resources/kpi-main \
   -H "Accept: application/json" \
-  -H "Prefer: code=200,example=Resource"
+  -H "Prefer: code=200,example=ResourceItem"
 ```
 
 Очікується `200 OK` і тіло `Resource`.
