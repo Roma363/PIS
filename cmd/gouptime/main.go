@@ -1,10 +1,24 @@
-// Command gouptime — точка входу сервісу GoUptime (REQ-F-001, REQ-F-015,
-// REQ-NF-001, REQ-NF-005, REQ-NF-006; TASK-019, TASK-029, TASK-030).
+// Command gouptime — консольний фоновий мікросервіс моніторингу доступності
+// HTTP/HTTPS-ресурсів із вбудованим in-memory REST API /api/v1 (OpenAPI v1.1.0;
+// REQ-F-001..015, REQ-NF-001..008, REQ-API-001..005, REQ-ADD-001..004).
 //
-// Послідовність запуску:
-// logger → Fail-Fast config.LoadFile → in-memory store → HTTP listener →
+// Прапорці командного рядка та змінні середовища:
+//   - --config string: шлях до локального config.json (дефолт "config.json");
+//   - --addr string: адреса прослуховування HTTP REST API (пріоритет:
+//     --addr > GOUPTIME_ADDR > "127.0.0.1:8080");
+//   - --log-file string: опційний шлях до файлу структурованих JSON-логів
+//     (усі системні події завжди дублюються в stderr і ніколи не пишуться у stdout).
+//
+// Коди завершення процесу:
+//   - 0: штатне завершення після SIGINT/SIGTERM або виклику --help;
+//   - 1: помилка ініціалізації логера, Fail-Fast помилка конфігурації (до будь-яких
+//     мережевих перевірок), неможливість відкрити TCP-слухач або помилка HTTP-сервера;
+//   - 2: некоректні прапорці командного рядка.
+//
+// Послідовність запуску та завершення:
+// logger → Fail-Fast config.LoadFile → in-memory store → TCP listener →
 // scheduler + HTTP REST API (/api/v1) → очікування SIGINT/SIGTERM →
-// скасування контексту перевірок → HTTP Server Shutdown → scheduler.Wait() →
+// скасування контексту перевірок → http.Server.Shutdown → scheduler.Wait() →
 // закриття лог-файлу.
 package main
 

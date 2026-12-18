@@ -1,5 +1,7 @@
-// Package store реалізує потокобезпечне in-memory сховище ресурсів та останніх
-// результатів перевірок (REQ-F-003, REQ-NF-005, REQ-API-001..004; TASK-024/025).
+// Package store реалізує потокобезпечне in-memory сховище ресурсів, останніх
+// результатів перевірок, фільтрації за статусом та агрегованої статистики
+// HealthSummary (REQ-F-003, REQ-NF-005, REQ-API-001..004, REQ-ADD-001,
+// REQ-ADD-003, REQ-ADD-004). Стан не зберігається на диск.
 package store
 
 import (
@@ -18,7 +20,9 @@ import (
 // Обгортає domain.ErrNotFound для узгодженості з 404 RESOURCE_NOT_FOUND.
 var ErrResultNotFound = fmt.Errorf("%w: no check results yet", domain.ErrNotFound)
 
-// ResourceStore — контракт потокобезпечного in-memory сховища ресурсів і LastResult.
+// ResourceStore — контракт потокобезпечного in-memory сховища ресурсів,
+// останніх результатів перевірок (LastResult), фільтрації ListByStatus
+// та агрегованого зрізу Summary.
 type ResourceStore interface {
 	List() []domain.Resource
 	ListByStatus(status domain.AvailabilityStatus) []domain.Resource
@@ -30,10 +34,12 @@ type ResourceStore interface {
 	LastResult(id string) (domain.CheckResult, error)
 }
 
-// Option налаштовує MemoryStore.
+// Option налаштовує параметри MemoryStore при створенні через NewMemory.
 type Option func(*MemoryStore)
 
-// WithLogger задає системний логер для подій store.resource.* / store.result.*.
+// WithLogger задає системний логер для подій store.resource.created,
+// store.resource.deleted і store.result.updated. Якщо l == nil, опція
+// ігнорується та використовується logger.Nop().
 func WithLogger(l *slog.Logger) Option {
 	return func(s *MemoryStore) {
 		if l != nil {
@@ -42,7 +48,9 @@ func WithLogger(l *slog.Logger) Option {
 	}
 }
 
-// MemoryStore — потокобезпечна in-memory реалізація ResourceStore без збереження на диск.
+// MemoryStore — потокобезпечна in-memory реалізація ResourceStore поверх
+// sync.RWMutex без збереження стану на диск (REQ-NF-005). Усі методи повертають
+// копії значень, ізолюючи внутрішній стан від зовнішніх змін.
 type MemoryStore struct {
 	mu        sync.RWMutex
 	resources map[string]domain.Resource
@@ -50,7 +58,8 @@ type MemoryStore struct {
 	log       *slog.Logger
 }
 
-// NewMemory створює новий екземпляр MemoryStore.
+// NewMemory створює порожній потокобезпечний MemoryStore із logger.Nop() за
+// замовчуванням та застосовує передані опції opts.
 func NewMemory(opts ...Option) *MemoryStore {
 	s := &MemoryStore{
 		resources: make(map[string]domain.Resource),

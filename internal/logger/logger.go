@@ -23,7 +23,7 @@ const (
 	ComponentLifecycle = "lifecycle"
 )
 
-// Назви подій (ключ "event"), PLAN.md §3.3.
+// Назви подій системного логера (ключ "event", каталог у docs/api_reference.md).
 const (
 	EventConfigLoadStart             = "config.load.start"
 	EventConfigLoadSuccess           = "config.load.success"
@@ -52,11 +52,12 @@ const (
 
 var nopLogger = slog.New(slog.NewJSONHandler(io.Discard, nil))
 
-// Config — налаштування системного логера.
+// Config задає параметри ініціалізації системного JSON-логера.
 //
-// Stderr — потік для логів (у production — os.Stderr; у тестах — буфер);
-// FilePath — опційний шлях до лог-файлу (--log-file);
-// Level — мінімальний рівень логування.
+//   - Stderr — основний потік виводу (якщо nil, використовується os.Stderr);
+//   - FilePath — опційний шлях до лог-файлу (--log-file), що відкривається в режимі
+//     O_CREATE|O_WRONLY|O_APPEND з правами 0600 і дублює записи разом зі Stderr;
+//   - Level — мінімальний рівень подій slog (за замовчуванням slog.LevelInfo = 0).
 type Config struct {
 	Stderr   io.Writer
 	FilePath string
@@ -75,9 +76,13 @@ func (s *syncWriter) Write(p []byte) (int, error) {
 	return s.w.Write(p)
 }
 
-// New створює JSON-логер, що пише в cfg.Stderr та (опційно) у cfg.FilePath.
-// Кожен запис містить щонайменше: time (RFC3339, UTC), level, msg, component, event.
-// Повертає функцію закриття лог-файлу.
+// New створює потокобезпечний JSON-логер (поверх syncWriter із sync.Mutex),
+// що пише в cfg.Stderr та опційно дублює записи у cfg.FilePath.
+// Кожен запис містить щонайменше: time (RFC3339 у UTC), level, msg, component і event.
+//
+// Повертає ідемпотентну функцію закриття closeFn (безпечна для повторного виклику
+// через sync.Once). Якщо cfg.FilePath не вдається відкрити, повертає помилку
+// до старту сервісу (Fail-Fast).
 func New(cfg Config) (*slog.Logger, func() error, error) {
 	stderr := cfg.Stderr
 	if stderr == nil {
@@ -125,7 +130,9 @@ func New(cfg Config) (*slog.Logger, func() error, error) {
 	return slog.New(handler), closeFn, nil
 }
 
-// Event записує структуровану подію з обов'язковими ключами component та event.
+// Event записує структуровану подію рівня level із обов'язковими ключами
+// component і event та додатковими парами ключ-значення args.
+// Безпечна при виклику з l == nil (виконує no-op).
 func Event(l *slog.Logger, level slog.Level, component, event string, args ...any) {
 	if l == nil {
 		return
@@ -136,7 +143,8 @@ func Event(l *slog.Logger, level slog.Level, component, event string, args ...an
 	l.Log(context.Background(), level, event, attrs...)
 }
 
-// Nop повертає логер, що відкидає всі записи (для тестів і дефолтів).
+// Nop повертає розділюваний потокобезпечний no-op логер, що відкидає всі записи
+// в io.Discard (використовується як дефолт у компонентах та у unit-тестах).
 func Nop() *slog.Logger {
 	return nopLogger
 }

@@ -297,7 +297,7 @@ func TestLoadFile_WarningNotLessThanTimeout_ConfigError(t *testing.T) {
 	cases := map[string]string{
 		"warning_eq_timeout": `{"resources":[{"id":"a","url":"https://example.com","timeout_ms":2000,"warning_threshold_ms":2000}]}`,
 		"warning_gt_timeout": `{"resources":[{"id":"a","url":"https://example.com","timeout_ms":1000,"warning_threshold_ms":1500}]}`,
-		// Взаємодія з дефолтами (PLAN.md 2.1.1, NEG-005):
+		// Взаємодія з дефолтами (spec/srs.md REQ-F-005/REQ-F-006, NEG-005):
 		"explicit_timeout_500_default_warning_800":   `{"resources":[{"id":"a","url":"https://example.com","timeout_ms":500}]}`,
 		"explicit_timeout_800_default_warning_800":   `{"resources":[{"id":"a","url":"https://example.com","timeout_ms":800}]}`,
 		"default_timeout_2000_explicit_warning_2000": `{"resources":[{"id":"a","url":"https://example.com","warning_threshold_ms":2000}]}`,
@@ -335,7 +335,7 @@ func TestLoadFile_WrongTypes_ConfigError(t *testing.T) {
 	}
 }
 
-// TC-CFG-019: невідомі поля відхиляються (additionalProperties: false, PLAN.md 2.1.1).
+// TC-CFG-019: невідомі поля відхиляються (additionalProperties: false, spec/openapi.yaml).
 func TestLoadFile_UnknownFields_ConfigError(t *testing.T) {
 	cases := map[string]string{
 		"unknown_resource_field": `{"resources":[{"id":"a","url":"https://example.com","retries":3}]}`,

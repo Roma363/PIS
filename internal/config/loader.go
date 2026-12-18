@@ -18,9 +18,10 @@ var allowedRootFields = map[string]struct{}{
 	"resources": {},
 }
 
-// LoadFile читає config.json з локального диску, застосовує дефолти та
-// виконує Fail-Fast валідацію. Будь-яка помилка задовольняє
-// errors.Is(err, domain.ErrConfig).
+// LoadFile читає локальний файл конфігурації за шляхом path, виконує строгий
+// парсинг через Parse, застосовує дефолти (REQ-F-005) та Fail-Fast валідацію
+// (REQ-F-001..006, REQ-NF-006). Будь-яка помилка має тип *ConfigError і
+// задовольняє errors.Is(err, domain.ErrConfig).
 func LoadFile(path string) ([]domain.Resource, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -32,8 +33,10 @@ func LoadFile(path string) ([]domain.Resource, error) {
 	return Parse(data)
 }
 
-// Parse розбирає вміст config.json (строгий парсинг: missing vs null vs unknown),
-// застосовує дефолти (REQ-F-005) та валідує (REQ-F-002..006).
+// Parse розбирає JSON-документ конфігурації (об'єкт із єдиним обов'язковим
+// полем "resources"), відхиляє null, невідомі поля та надлишкові хвостові дані,
+// застосовує дефолти (REQ-F-005) і перевіряє унікальність id та пороги (REQ-F-002..006).
+// Повертає *ConfigError (errors.Is(err, domain.ErrConfig)) при першому порушенні.
 func Parse(data []byte) ([]domain.Resource, error) {
 	rawRoot, err := decodeSingleJSONValue(
 		data,

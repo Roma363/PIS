@@ -1,7 +1,9 @@
-// Package domain містить доменні моделі GoUptime (глосарій spec/srs.md, розділ 3):
-// Resource, CheckResult, AvailabilityStatus та типізовані доменні помилки.
+// Package domain містить незмінні доменні моделі, константи, класифікатор станів
+// і sentinel-помилки GoUptime (глосарій spec/srs.md §3, §7.1 та spec/addendum_001.md §2):
+// Resource, CheckResult, AvailabilityStatus, HealthSummary, EvaluateStatus та
+// ParseAvailabilityStatus.
 //
-// Пакет не має зовнішніх залежностей і не містить мутабельного спільного стану.
+// Пакет не має зовнішніх чи внутрішніх залежностей і не містить мутабельного спільного стану.
 package domain
 
 import (
@@ -12,15 +14,21 @@ import (
 // AvailabilityStatus — машинно-читаний стан доступності (REQ-NF-007).
 type AvailabilityStatus string
 
-// Стабільна множина значень статусу { "UP", "DEGRADED", "DOWN" } (REQ-NF-007).
+// Стабільна множина значень AvailabilityStatus: {"UP", "DEGRADED", "DOWN"} (REQ-NF-007).
+// Стан "pending" не входить у цю множину і відображається окремим лічильником у HealthSummary.
 const (
-	StatusUp       AvailabilityStatus = "UP"
+	// StatusUp означає успішну відповідь із кодом [200, 400) і latency_ms <= warning_threshold_ms.
+	StatusUp AvailabilityStatus = "UP"
+	// StatusDegraded означає відповідь із кодом [200, 400) і warning_threshold_ms < latency_ms <= timeout_ms.
 	StatusDegraded AvailabilityStatus = "DEGRADED"
-	StatusDown     AvailabilityStatus = "DOWN"
+	// StatusDown означає код >= 400, latency_ms > timeout_ms, тайм-аут, мережеву або редирект-помилку.
+	StatusDown AvailabilityStatus = "DOWN"
 )
 
-// ParseAvailabilityStatus виконує регістрозалежний парсинг статусу доступності
-// зі стабільної множини { "UP", "DEGRADED", "DOWN" } (REQ-ADD-001, REQ-ADD-002, REQ-NF-007).
+// ParseAvailabilityStatus виконує регістрозалежний парсинг рядка raw у значення
+// AvailabilityStatus зі стабільної множини {"UP", "DEGRADED", "DOWN"}
+// (REQ-ADD-001, REQ-ADD-002, REQ-NF-007). Повертає ("", false) для будь-якого
+// іншого значення (включно з нижнім регістром або "PENDING").
 func ParseAvailabilityStatus(raw string) (AvailabilityStatus, bool) {
 	switch st := AvailabilityStatus(raw); st {
 	case StatusUp, StatusDegraded, StatusDown:
@@ -39,12 +47,16 @@ type HealthSummary struct {
 	Pending  int `json:"pending"`
 }
 
-// Дефолти та константи зі spec/srs.md (REQ-F-005, REQ-F-008).
+// Дефолтні числові параметри ресурсів і ліміт редиректів зі spec/srs.md (REQ-F-005, REQ-F-008).
 const (
-	DefaultIntervalSeconds    = 10
-	DefaultTimeoutMs          = 2000
+	// DefaultIntervalSeconds — інтервал між періодичними перевірками за замовчуванням (сек).
+	DefaultIntervalSeconds = 10
+	// DefaultTimeoutMs — максимальний час очікування перевірки за замовчуванням (мс).
+	DefaultTimeoutMs = 2000
+	// DefaultWarningThresholdMs — поріг переходу UP → DEGRADED за замовчуванням (мс).
 	DefaultWarningThresholdMs = 800
-	MaxRedirects              = 3
+	// MaxRedirects — максимальна кількість автоматичних 3xx-переходів за одну перевірку.
+	MaxRedirects = 3
 )
 
 // Resource — HTTP/HTTPS endpoint, що перевіряється сервісом (REQ-F-002..006).
@@ -68,12 +80,13 @@ type CheckResult struct {
 	Error     string             `json:"error"`
 }
 
-// Типізовані доменні помилки (PLAN.md §3.2).
+// Типізовані sentinel-помилки домену для перевірки через errors.Is
+// (spec/srs.md §3, §7.2; spec/openapi.yaml).
 var (
 	// ErrConfig — категорія ConfigError: помилка читання, синтаксису або валідації конфігурації.
 	ErrConfig = errors.New("config error")
-	// ErrDuplicateID — дубльований ідентифікатор ресурсу (REQ-F-003).
+	// ErrDuplicateID — дубльований ідентифікатор ресурсу (REQ-F-003, HTTP 409).
 	ErrDuplicateID = errors.New("duplicate resource id")
-	// ErrNotFound — ресурс не знайдено.
+	// ErrNotFound — ресурс або результат перевірки не знайдено в пам'яті (HTTP 404).
 	ErrNotFound = errors.New("resource not found")
 )

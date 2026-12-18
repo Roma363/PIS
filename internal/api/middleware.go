@@ -48,8 +48,10 @@ func (r *responseRecorder) Unwrap() http.ResponseWriter {
 	return r.ResponseWriter
 }
 
-// WithLogging обгортає HTTP-обробник структурованим логуванням кожного запиту
-// та відповіді (метод, шлях, status_code, duration_ms, error_code; PLAN.md §3.3).
+// WithLogging обгортає next структурованим JSON-логуванням кожного HTTP-запиту
+// (подія api.request) та відповіді (подія api.response із полями method, path,
+// status_code, duration_ms та опційними resource_id і error_code; docs/api_reference.md).
+// Якщо log == nil, використовується logger.Nop().
 func WithLogging(log *slog.Logger, next http.Handler) http.Handler {
 	if log == nil {
 		log = logger.Nop()
@@ -92,8 +94,10 @@ func WithLogging(log *slog.Logger, next http.Handler) http.Handler {
 	})
 }
 
-// WithRecovery перехоплює паніки в обробниках, логує їх системним логером і
-// повертає безпечну JSON-відповідь без стек-трейсів Go (REQ-API-005).
+// WithRecovery перехоплює паніки в обробниках next, записує подію
+// api.panic.recovered рівня ERROR у системний логер і (якщо заголовки ще не
+// надіслані) повертає безпечну JSON-відповідь HTTP 500 без стек-трейсів Go (REQ-API-005).
+// Якщо log == nil, використовується logger.Nop().
 func WithRecovery(log *slog.Logger, next http.Handler) http.Handler {
 	if log == nil {
 		log = logger.Nop()
