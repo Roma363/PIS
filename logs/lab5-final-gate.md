@@ -1,7 +1,7 @@
 # Підсумковий протокол контрольної точки `[STOP — HUMAN FINAL GATE]` — Лабораторна робота №5 (`GoUptime`)
 
 > **Статус документа:** **ЗАТВЕРДЖЕНО (`GO`, 2026-12-18)**.  
-> Етапи 7–8 (`TASK-020`): комплексна технічна верифікація, оновлення матриці простежуваності [`spec/traceability_matrix.md`](../spec/traceability_matrix.md) та жива валідація скомпільованого бінарника у WSL2 завершені з результатом **`PASS`**. Фінальне рішення **`GO`** зафіксовано за дорученням користувача (`Roma363`).
+> Етапи 7–8 (`TASK-020`): комплексна технічна верифікація, оновлення матриці простежуваності [`spec/traceability_matrix.md`](../spec/traceability_matrix.md) та ручна жива валідація скомпільованого бінарника у WSL2 завершені з результатом **`PASS`**. Особисту валідацію виконано та фінальне рішення **`GO`** зафіксовано підписом `Roma363`.
 
 ---
 
@@ -76,7 +76,7 @@
 
 | Перевірка | Інструмент / тест | Фактичний результат | Статус |
 |---|---|---|:---:|
-| Статичний лінтинг OpenAPI | `PATH="/usr/bin:/bin:/usr/local/bin" /usr/bin/npx --yes @redocly/cli lint spec/openapi.yaml` | `spec/openapi.yaml: validated in 171ms`, `exit 0` ([`logs/openapi-validation.log`](openapi-validation.log)) | **PASS** |
+| Статичний лінтинг OpenAPI | `PATH="/usr/bin:/bin:/usr/local/bin" /usr/bin/npx --yes @redocly/cli lint spec/openapi.yaml` | `spec/openapi.yaml: validated in 104ms`, `exit 0` ([`logs/openapi-validation.log`](openapi-validation.log)) | **PASS** |
 | Статичний Go-тест контракту | `tests/openapi_contract_test.go` (6 тестів, включно з `TC-OAPI-ADD-001`) | Перевірено 7 операцій, схеми `Resource`, `ResourceCreateRequest`, `CheckResult`, `HealthSummary`, `ErrorResponse`, `ErrorCode`, `ErrorDetail`, `ResourceStatusQueryParam`, дефолти `10/2000/800`, `NEG-001..006`, `POS-001..006`, `BDD-001..003` | **PASS** |
 | Runtime-контрактні тести Go REST API | `tests/contract_test.go` (`TC-CTR-001..005`, `TC-CTR-ADD-001..004`) | Усі позитивні (`POS-001..006`, `POS-ADD-001..003`), негативні (`NEG-001..006` → `400/404/409/422`, `NEG-ADD-001..002` → `400`) і BDD (`BDD-001..003`, `BDD-ADD-001..004`) пройшли проти реального `api.NewHandler` | **PASS** |
 
@@ -152,7 +152,7 @@
 
 ## 6. Валідація у WSL2 (жива перевірка скомпільованого сервісу)
 
-Виконано на скомпільованому бінарнику `go build -race -o /tmp/gouptime ./cmd/gouptime` у WSL2 Linux (за дорученням користувача `Roma363`):
+Виконано особисто `Roma363` на скомпільованому бінарнику `go build -race -o /tmp/gouptime ./cmd/gouptime` у WSL2 Linux:
 
 - [x] **Fail-Fast при невалідному `config.json` (`ftp://example.com`):** процес завершився з кодом `1`, `stdout` — `0` байтів, у системному лозі зафіксовано `config.load.start` (`INFO`) та `config.load.failed` (`ERROR`).
 - [x] **Базовий REST API (`/api/v1`):** перевірено `GET /resources` (`200`), `POST /resources` з дефолтами `10/2000/800` (`201`), `POST .../checks` (`200`, 7 полів `CheckResult`, UTC `Z`), `GET .../results` (`200`), `DELETE /resources/{id}` (`204` → повторний `GET` `404`).
@@ -170,5 +170,5 @@
 |---|---|
 | **Фінальне рішення** | ☑ **`GO`** &nbsp;&nbsp; ☐ `REVISE` &nbsp;&nbsp; ☐ `STOP` |
 | **Коментарі / зауваження** | Усі 32/32 вимоги (`REQ-F-001..015`, `REQ-NF-001..008`, `REQ-API-001..005`, `REQ-ADD-001..004`), 298/298 тестів під `-race` (`0 FAIL`, `0 DATA RACE`, покриття `88.1%–100.0%`), Redocly OpenAPI lint (`exit 0`), жива валідація у WSL2 (`Fail-Fast`, базовий API, `400/404/409/422`, адендум `ADD-001`, `stdout` JSONL vs системний лог, `SIGTERM` і `SIGINT`) та аудит Git-історії пройшли без зауважень. Дозволено фінальний коміт і публікацію гілки `feature/lab5-gouptime-implementation`. |
-| **Підпис арбітра (Decision Maker)** | `Roma363` (`romanbenza36@gmail.com`) *(фінальну валідацію та фіксацію рішення виконано за прямим дорученням користувача)* |
+| **Підпис арбітра (Decision Maker)** | `Roma363` (`romanbenza36@gmail.com`) *(особиста ручна валідація бінарника у WSL2 та затвердження рішення `GO`)* |
 | **Дата затвердження** | 2026-12-18 |

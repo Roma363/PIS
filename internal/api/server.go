@@ -26,8 +26,8 @@ type server struct {
 	log      *slog.Logger
 }
 
-// NewHandler створює HTTP-обробник REST API /api/v1 для 6 операцій OpenAPI
-// (list, create, get, delete, runCheck, lastResult) із middleware логування й recovery.
+// NewHandler створює HTTP-обробник REST API /api/v1 для 7 операцій OpenAPI
+// (list, summary, create, get, delete, runCheck, lastResult) із middleware логування й recovery.
 func NewHandler(
 	st store.ResourceStore,
 	sched ResourceScheduler,
