@@ -65,10 +65,18 @@ func NewMemory(opts ...Option) *MemoryStore {
 
 // List повертає відсортовані копії всіх зареєстрованих ресурсів (не-nil слайс).
 func (s *MemoryStore) List() []domain.Resource {
+	return s.collect(func(string) bool { return true })
+}
+
+// collect повертає відсортовані за id копії ресурсів, для яких keep(id) == true,
+// виконуючи вибірку під єдиним RLock (не-nil слайс).
+func (s *MemoryStore) collect(keep func(id string) bool) []domain.Resource {
 	s.mu.RLock()
 	out := make([]domain.Resource, 0, len(s.resources))
-	for _, r := range s.resources {
-		out = append(out, r)
+	for id, r := range s.resources {
+		if keep(id) {
+			out = append(out, r)
+		}
 	}
 	s.mu.RUnlock()
 
@@ -168,19 +176,11 @@ func (s *MemoryStore) LastResult(id string) (domain.CheckResult, error) {
 // (REQ-ADD-001, REQ-ADD-004). Ресурси без результату (pending) не повертаються.
 // Ітерація виконується під єдиним RLock; результат — завжди не-nil слайс.
 func (s *MemoryStore) ListByStatus(status domain.AvailabilityStatus) []domain.Resource {
-	s.mu.RLock()
-	out := make([]domain.Resource, 0, len(s.resources))
-	for id, r := range s.resources {
-		if last, ok := s.results[id]; ok && last.Status == status {
-			out = append(out, r)
-		}
-	}
-	s.mu.RUnlock()
-
-	slices.SortFunc(out, func(a, b domain.Resource) int {
-		return cmp.Compare(a.ID, b.ID)
+	// keep викликається під RLock усередині collect, тому читання s.results безпечне.
+	return s.collect(func(id string) bool {
+		last, ok := s.results[id]
+		return ok && last.Status == status
 	})
-	return out
 }
 
 // Summary повертає атомарний in-memory зріз станів активних ресурсів (REQ-ADD-003, REQ-ADD-004)
