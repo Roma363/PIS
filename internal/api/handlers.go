@@ -3,7 +3,9 @@ package api
 import (
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
+	"net/url"
 	"slices"
 
 	"github.com/Roma363/gouptime-pis/internal/config"
@@ -13,27 +15,47 @@ import (
 
 const maxRequestBodyBytes = 1 << 20 // 1 MiB
 
-// handleListResources реалізує GET /api/v1/resources (REQ-API-001, POS-002).
+// handleListResources реалізує GET /api/v1/resources (REQ-API-001, POS-002)
+// з необов'язковим фільтром ?status=UP|DEGRADED|DOWN (REQ-ADD-001, REQ-ADD-002).
 func (s *server) handleListResources(w http.ResponseWriter, r *http.Request) {
-	if r.URL.RawQuery != "" {
-		details := unsupportedQueryDetails(r)
-		s.writeValidationError(
-			w,
-			r,
-			http.StatusBadRequest,
-			CodeValidationError,
-			"Invalid request parameters",
-			[]any{"details_count", len(details)},
-			details...,
-		)
+	status, filtered, details := parseResourcesQuery(r.URL.Query())
+	if len(details) > 0 {
+		s.rejectQuery(w, r, details)
 		return
 	}
 
-	resources := s.store.List()
+	var resources []domain.Resource
+	if filtered {
+		resources = s.store.ListByStatus(status)
+	} else {
+		resources = s.store.List()
+	}
 	if resources == nil {
 		resources = []domain.Resource{}
 	}
 	writeJSON(w, http.StatusOK, resources)
+}
+
+// handleGetSummary реалізує GET /api/v1/summary (REQ-ADD-003, REQ-ADD-004).
+func (s *server) handleGetSummary(w http.ResponseWriter, r *http.Request) {
+	if details := unsupportedQueryDetails(r.URL.Query()); len(details) > 0 {
+		s.rejectQuery(w, r, details)
+		return
+	}
+	writeJSON(w, http.StatusOK, s.store.Summary())
+}
+
+// rejectQuery відповідає 400 VALIDATION_ERROR (REQ-ADD-002, REQ-API-005) і логує api.validation.failed.
+func (s *server) rejectQuery(w http.ResponseWriter, r *http.Request, details []ErrorDetail) {
+	s.writeValidationError(
+		w,
+		r,
+		http.StatusBadRequest,
+		CodeValidationError,
+		"Invalid request parameters",
+		[]any{"details_count", len(details)},
+		details...,
+	)
 }
 
 // handleCreateResource реалізує POST /api/v1/resources (REQ-API-002, POS-001, NEG-001..005).
@@ -141,27 +163,35 @@ func readBoundedBody(r *http.Request, limit int64) ([]byte, string, bool) {
 	return body, "", true
 }
 
-func unsupportedQueryDetails(r *http.Request) []ErrorDetail {
-	q := r.URL.Query()
-	keys := make([]string, 0, len(q))
-	for k := range q {
-		keys = append(keys, k)
+// parseResourcesQuery валідує query GET /api/v1/resources: дозволений лише одиничний
+// параметр status зі стабільної множини (регістрозалежно). Повертає розібраний статус,
+// ознаку наявності фільтра та деталі помилок (порожні, якщо запит коректний).
+func parseResourcesQuery(q url.Values) (domain.AvailabilityStatus, bool, []ErrorDetail) {
+	details := unsupportedQueryDetails(q, "status")
+	values, present := q["status"]
+	if !present {
+		return "", false, details
 	}
-	slices.Sort(keys)
-
-	if len(keys) == 0 {
-		return []ErrorDetail{{
-			Field: "query",
-			Issue: "unsupported query parameters",
-		}}
+	if len(values) != 1 {
+		details = append(details, ErrorDetail{Field: "status", Issue: "parameter must be provided at most once"})
+		return "", false, details
 	}
+	status, ok := domain.ParseAvailabilityStatus(values[0])
+	if !ok {
+		details = append(details, ErrorDetail{Field: "status", Issue: "must be one of UP, DEGRADED, DOWN"})
+		return "", false, details
+	}
+	return status, true, details
+}
 
-	details := make([]ErrorDetail, 0, len(keys))
-	for _, k := range keys {
-		details = append(details, ErrorDetail{
-			Field: k,
-			Issue: "unsupported query parameter",
-		})
+// unsupportedQueryDetails повертає відсортований перелік query-параметрів, що не входять до allowed.
+func unsupportedQueryDetails(q url.Values, allowed ...string) []ErrorDetail {
+	var details []ErrorDetail
+	for _, k := range slices.Sorted(maps.Keys(q)) {
+		if slices.Contains(allowed, k) {
+			continue
+		}
+		details = append(details, ErrorDetail{Field: k, Issue: "unsupported query parameter"})
 	}
 	return details
 }

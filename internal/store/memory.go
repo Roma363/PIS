@@ -165,18 +165,49 @@ func (s *MemoryStore) LastResult(id string) (domain.CheckResult, error) {
 }
 
 // ListByStatus повертає відсортовані за id копії ресурсів із вказаним останнім статусом
-// (REQ-ADD-001, REQ-ADD-004).
-//
-// TDD RED stub: реалізація виконується після [STOP — HUMAN TEST-GATE (Addendum)].
+// (REQ-ADD-001, REQ-ADD-004). Ресурси без результату (pending) не повертаються.
+// Ітерація виконується під єдиним RLock; результат — завжди не-nil слайс.
 func (s *MemoryStore) ListByStatus(status domain.AvailabilityStatus) []domain.Resource {
-	return nil
+	s.mu.RLock()
+	out := make([]domain.Resource, 0, len(s.resources))
+	for id, r := range s.resources {
+		if last, ok := s.results[id]; ok && last.Status == status {
+			out = append(out, r)
+		}
+	}
+	s.mu.RUnlock()
+
+	slices.SortFunc(out, func(a, b domain.Resource) int {
+		return cmp.Compare(a.ID, b.ID)
+	})
+	return out
 }
 
-// Summary повертає атомарний in-memory зріз станів активних ресурсів (REQ-ADD-003, REQ-ADD-004).
-//
-// TDD RED stub: реалізація виконується після [STOP — HUMAN TEST-GATE (Addendum)].
+// Summary повертає атомарний in-memory зріз станів активних ресурсів (REQ-ADD-003, REQ-ADD-004)
+// під єдиним RLock; інваріант Total == Up + Degraded + Down + Pending.
 func (s *MemoryStore) Summary() domain.HealthSummary {
-	return domain.HealthSummary{Total: -1}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	sum := domain.HealthSummary{Total: len(s.resources)}
+	for id := range s.resources {
+		last, ok := s.results[id]
+		if !ok {
+			sum.Pending++
+			continue
+		}
+		switch last.Status {
+		case domain.StatusUp:
+			sum.Up++
+		case domain.StatusDegraded:
+			sum.Degraded++
+		case domain.StatusDown:
+			sum.Down++
+		default:
+			sum.Pending++
+		}
+	}
+	return sum
 }
 
 var _ ResourceStore = (*MemoryStore)(nil)

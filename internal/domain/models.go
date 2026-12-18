@@ -21,9 +21,11 @@ const (
 
 // ParseAvailabilityStatus виконує регістрозалежний парсинг статусу доступності
 // зі стабільної множини { "UP", "DEGRADED", "DOWN" } (REQ-ADD-001, REQ-ADD-002, REQ-NF-007).
-//
-// TDD RED stub: реалізація виконується після [STOP — HUMAN TEST-GATE (Addendum)].
 func ParseAvailabilityStatus(raw string) (AvailabilityStatus, bool) {
+	switch st := AvailabilityStatus(raw); st {
+	case StatusUp, StatusDegraded, StatusDown:
+		return st, true
+	}
 	return "", false
 }
 

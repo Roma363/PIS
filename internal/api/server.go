@@ -48,6 +48,7 @@ func NewHandler(
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/v1/resources", s.handleListResources)
+	mux.HandleFunc("GET /api/v1/summary", s.handleGetSummary)
 	mux.HandleFunc("POST /api/v1/resources", s.handleCreateResource)
 	mux.HandleFunc("GET /api/v1/resources/{id}", s.handleGetResourceByID)
 	mux.HandleFunc("DELETE /api/v1/resources/{id}", s.handleDeleteResource)
