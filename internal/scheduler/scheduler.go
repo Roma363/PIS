@@ -15,10 +15,12 @@ import (
 	"github.com/Roma363/gouptime-pis/internal/reporter"
 )
 
-// Option налаштовує Scheduler.
+// Option налаштовує параметри Scheduler при створенні через New.
 type Option func(*Scheduler)
 
-// WithLogger задає системний логер (scheduler.worker.started / stopped / shutdown.complete).
+// WithLogger задає системний логер для подій scheduler.worker.started,
+// scheduler.worker.stopped, scheduler.shutdown.complete та reporter.write.failed.
+// Якщо l == nil, опція ігнорується та використовується logger.Nop().
 func WithLogger(l *slog.Logger) Option {
 	return func(s *Scheduler) {
 		if l != nil {
@@ -27,8 +29,9 @@ func WithLogger(l *slog.Logger) Option {
 	}
 }
 
-// WithIntervalUnit задає одиницю виміру interval_seconds (production: time.Second).
-// Тестовий шов для прискорення тестів без зміни доменної моделі.
+// WithIntervalUnit задає базову одиницю виміру interval_seconds (у production —
+// time.Second). Якщо d <= 0, опція ігнорується. Використовується як тестовий шов
+// для детермінованого прискорення перевірок без зміни доменної моделі.
 func WithIntervalUnit(d time.Duration) Option {
 	return func(s *Scheduler) {
 		if d > 0 {
@@ -42,7 +45,8 @@ type workerHandle struct {
 	cancel context.CancelFunc
 }
 
-// Scheduler — планувальник незалежних періодичних перевірок.
+// Scheduler — потокобезпечний планувальник незалежних періодичних перевірок
+// за моделлю «1 горутина на активний ресурс» (REQ-F-009, REQ-NF-002).
 type Scheduler struct {
 	prober   probe.Prober
 	reporter reporter.Reporter
@@ -57,7 +61,9 @@ type Scheduler struct {
 	shutdownOnce sync.Once
 }
 
-// New створює Scheduler.
+// New створює Scheduler із не-nil реалізаціями p (Prober) та r (Reporter).
+// За замовчуванням використовує logger.Nop() і базову одиницю інтервалу time.Second.
+// Методи Start, AddResource, RemoveResource і Wait безпечні для конкурентного виклику.
 func New(p probe.Prober, r reporter.Reporter, opts ...Option) *Scheduler {
 	s := &Scheduler{
 		prober:   p,
@@ -72,8 +78,11 @@ func New(p probe.Prober, r reporter.Reporter, opts ...Option) *Scheduler {
 	return s
 }
 
-// Start запускає по одній горутині на кожен ресурс. Скасування ctx негайно
-// скасовує активні перевірки й припиняє планування нових.
+// Start зберігає базовий контекст ctx і запускає по одній незалежній горутині
+// на кожен ресурс з initial. Кожен воркер виконує початкову перевірку одразу
+// після старту, а далі повторює її за власним інтервалом. Скасування ctx негайно
+// перериває активні запити (без емісії фіктивного DOWN при shutdown) і зупиняє
+// планування нових перевірок (REQ-F-015).
 func (s *Scheduler) Start(ctx context.Context, initial []domain.Resource) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -84,7 +93,10 @@ func (s *Scheduler) Start(ctx context.Context, initial []domain.Resource) {
 	}
 }
 
-// AddResource динамічно запускає воркер для нового ресурсу.
+// AddResource динамічно запускає окрему горутину-воркер для нового ресурсу r
+// із негайною першою перевіркою. Якщо Start ще не викликано або базовий контекст
+// уже скасовано, виклик безпечно ігнорується. Якщо воркер із таким r.ID вже
+// існує, попередній скасовується перед запуском нового.
 func (s *Scheduler) AddResource(r domain.Resource) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -95,7 +107,9 @@ func (s *Scheduler) AddResource(r domain.Resource) {
 	s.startWorkerLocked(r)
 }
 
-// RemoveResource зупиняє воркер лише вказаного ресурсу.
+// RemoveResource скасовує контекст і припиняє періодичні перевірки лише для
+// ресурсу з ідентифікатором id, не впливаючи на інші воркери. Виклик для
+// неіснуючого id є безпечним no-op.
 func (s *Scheduler) RemoveResource(id string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -106,7 +120,9 @@ func (s *Scheduler) RemoveResource(id string) {
 	}
 }
 
-// Wait блокується до завершення всіх воркерів після скасування контексту.
+// Wait блокується до повного завершення всіх запущених горутин-воркерів після
+// скасування базового контексту та одноразово (sync.Once) записує подію
+// scheduler.shutdown.complete у системний логер.
 func (s *Scheduler) Wait() {
 	s.wg.Wait()
 	s.shutdownOnce.Do(func() {

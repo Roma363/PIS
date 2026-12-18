@@ -1,5 +1,7 @@
-// Package api реалізує HTTP REST API /api/v1 для керування ресурсами в пам'яті
-// та запуску/спостереження перевірок (REQ-API-001..005, spec/openapi.yaml).
+// Package api реалізує HTTP REST API /api/v1 (OpenAPI v1.1.0, spec/openapi.yaml)
+// для керування ресурсами в пам'яті, запуску синхронних перевірок, фільтрації за
+// статусом та отримання агрегованого зрізу /api/v1/summary
+// (REQ-API-001..005, REQ-ADD-001..004).
 package api
 
 import (
@@ -16,24 +18,31 @@ import (
 	"github.com/Roma363/gouptime-pis/internal/store"
 )
 
-// ErrorCode — уніфікований машинно-читаний код помилки API (spec/openapi.yaml, REQ-API-005).
+// ErrorCode — уніфікований машинно-читаний код помилки REST API (spec/openapi.yaml, REQ-API-005).
 type ErrorCode string
 
+// Публічні коди помилок REST API, синхронізовані зі схемою ErrorCode у spec/openapi.yaml.
 const (
-	CodeConfigError         ErrorCode = "CONFIG_ERROR"
-	CodeValidationError     ErrorCode = "VALIDATION_ERROR"
+	// CodeConfigError відповідає HTTP 422 при порушенні доменного інваріанта warning_threshold_ms >= timeout_ms.
+	CodeConfigError ErrorCode = "CONFIG_ERROR"
+	// CodeValidationError відповідає HTTP 400 при помилках синтаксису, обов'язкових полів, URL або query-параметрів.
+	CodeValidationError ErrorCode = "VALIDATION_ERROR"
+	// CodeDuplicateResourceID відповідає HTTP 409 при спробі створити ресурс із вже наявним id.
 	CodeDuplicateResourceID ErrorCode = "DUPLICATE_RESOURCE_ID"
-	CodeResourceNotFound    ErrorCode = "RESOURCE_NOT_FOUND"
-	codeInternalError       ErrorCode = "INTERNAL_ERROR"
+	// CodeResourceNotFound відповідає HTTP 404 при відсутності ресурсу або відсутності результатів перевірки.
+	CodeResourceNotFound ErrorCode = "RESOURCE_NOT_FOUND"
+	codeInternalError    ErrorCode = "INTERNAL_ERROR"
 )
 
-// ErrorDetail — опис конкретного поля та порушеного правила валідації.
+// ErrorDetail описує конкретне поле запиту або query-параметр та порушене правило валідації.
 type ErrorDetail struct {
 	Field string `json:"field"`
 	Issue string `json:"issue"`
 }
 
-// ErrorResponse — єдина стандартизована модель помилки REST API (REQ-API-005).
+// ErrorResponse — єдина стандартизована плоска JSON-модель помилки REST API
+// (REQ-API-005): обов'язкові поля верхнього рівня timestamp (RFC3339 UTC), code,
+// message та опційний масив details, без стек-трейсів Go чи внутрішніх назв пакетів.
 type ErrorResponse struct {
 	Timestamp time.Time     `json:"timestamp"`
 	Code      ErrorCode     `json:"code"`

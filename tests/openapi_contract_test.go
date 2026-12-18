@@ -487,6 +487,8 @@ func mustUnmarshalJSON(t *testing.T, payload string) any {
 
 // --- Contract Tests for API-GATE (Stage 0) ---
 
+// TC-OAPI-001 (REQ-API-001..005): перевірка версії OpenAPI 3.0.3, базових 6 операцій,
+// їхніх operationId та задокументованих HTTP-кодів відповідей.
 func TestOpenAPIContract_MetadataAndSixOperations(t *testing.T) {
 	doc := loadOpenAPISpec(t)
 
@@ -523,6 +525,7 @@ func TestOpenAPIContract_MetadataAndSixOperations(t *testing.T) {
 	}
 }
 
+// TC-OAPI-002 (REQ-API-005): перевірка схеми ErrorResponse, ErrorCode та ErrorDetail.
 func TestOpenAPIContract_ErrorResponseSchemaDefinition(t *testing.T) {
 	doc := loadOpenAPISpec(t)
 
@@ -600,6 +603,8 @@ func TestOpenAPIContract_ErrorResponseSchemaDefinition(t *testing.T) {
 	}
 }
 
+// TC-OAPI-003 (REQ-F-002, REQ-F-004, REQ-F-006, REQ-API-002, REQ-API-005; NEG-001/003/004):
+// перевірка відхилення невалідних запитів схемою ResourceCreateRequest та мапінгу на 400 VALIDATION_ERROR.
 func TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError(t *testing.T) {
 	doc := loadOpenAPISpec(t)
 
@@ -739,6 +744,8 @@ func TestOpenAPIContract_NEG001_003_004_SchemaRejectsAndMapsTo400ValidationError
 	}
 }
 
+// TC-OAPI-004 (REQ-F-003, REQ-F-005, REQ-F-006, REQ-API-001..005; NEG-002/005/006):
+// перевірка дефолтів ResourceCreateRequest та прикладів помилок 409, 422 і 404.
 func TestOpenAPIContract_NEG002_NEG005_NEG006_ErrorResponsesAndDefaults(t *testing.T) {
 	doc := loadOpenAPISpec(t)
 	errorResponseSchema := getMap(t, doc, "components", "schemas", "ErrorResponse")
@@ -804,6 +811,8 @@ func TestOpenAPIContract_NEG002_NEG005_NEG006_ErrorResponsesAndDefaults(t *testi
 	}
 }
 
+// TC-OAPI-005 (REQ-F-005..014, REQ-NF-007, REQ-API-001..004; POS-001..006, BDD-001..003):
+// перевірка відповідності всіх позитивних та BDD-прикладів схемам OpenAPI.
 func TestOpenAPIContract_POS_And_BDD_ExamplesConformToSchemas(t *testing.T) {
 	doc := loadOpenAPISpec(t)
 	reqCreateSchema := getMap(t, doc, "components", "schemas", "ResourceCreateRequest")

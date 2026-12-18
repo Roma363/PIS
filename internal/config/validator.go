@@ -133,8 +133,16 @@ func lookupNonNullField(fields map[string]json.RawMessage, index int, field stri
 	return raw, true, nil
 }
 
-// ParseResource розбирає та валідує JSON одного ресурсу (спільні правила для
-// config.json і POST /api/v1/resources: REQ-F-002..006, REQ-API-002, RISK-013).
+// ParseResource розбирає та валідує JSON-об'єкт одного ресурсу за спільними
+// правилами для config.json та POST /api/v1/resources (REQ-F-002..006,
+// REQ-API-002, RISK-013): відхиляє порожнє тіло, null, невідомі поля,
+// невалідні URL (лише http/https із непорожнім хостом), непозитивні числа
+// та застосовує дефолти domain.Default* для пропущених числових полів.
+//
+// При помилці повертає *ConfigError (errors.Is(err, domain.ErrConfig) == true),
+// де поле Invariant == true сигналізує порушення міжпольового інваріанта
+// warning_threshold_ms >= timeout_ms (HTTP 422 CONFIG_ERROR в API замість
+// HTTP 400 VALIDATION_ERROR для синтаксичних і польових порушень).
 func ParseResource(data []byte) (domain.Resource, error) {
 	raw, err := decodeSingleJSONValue(
 		data,

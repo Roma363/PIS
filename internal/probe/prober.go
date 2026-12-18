@@ -15,16 +15,18 @@ import (
 	"github.com/Roma363/gouptime-pis/internal/logger"
 )
 
-// Prober — контракт однієї перевірки ресурсу.
+// Prober — контракт виконання однієї HTTP/HTTPS GET-перевірки ресурсу.
+// Реалізації мають бути безпечними для конкурентного виклику з багатьох горутин.
 type Prober interface {
 	Check(ctx context.Context, r domain.Resource) domain.CheckResult
 }
 
-// Option налаштовує HTTPProber.
+// Option налаштовує параметри HTTPProber при створенні через New.
 type Option func(*HTTPProber)
 
 // WithTransport задає власний http.RoundTripper (наприклад, для довіри
-// до сертифіката httptest.NewTLSServer).
+// до TLS-сертифіката httptest.NewTLSServer або кастомного пулу з'єднань).
+// Якщо rt == nil, опція ігнорується та зберігається поточний транспорт.
 func WithTransport(rt http.RoundTripper) Option {
 	return func(p *HTTPProber) {
 		if rt != nil {
@@ -33,7 +35,8 @@ func WithTransport(rt http.RoundTripper) Option {
 	}
 }
 
-// WithLogger задає системний логер (події probe.start / probe.redirect / probe.completed).
+// WithLogger задає системний логер для подій probe.start, probe.redirect і
+// probe.completed. Якщо l == nil, опція ігнорується та використовується logger.Nop().
 func WithLogger(l *slog.Logger) Option {
 	return func(p *HTTPProber) {
 		if l != nil {
@@ -42,13 +45,17 @@ func WithLogger(l *slog.Logger) Option {
 	}
 }
 
-// HTTPProber — реалізація Prober на net/http.
+// HTTPProber — потокобезпечна реалізація Prober поверх стандартного net/http.
+// Не виконує retries/backoff і не аналізує тіло або заголовки відповіді
+// (REQ-F-007, REQ-NF-008).
 type HTTPProber struct {
 	transport http.RoundTripper
 	log       *slog.Logger
 }
 
-// New створює HTTPProber.
+// New створює HTTPProber із http.DefaultTransport та logger.Nop() за замовчуванням,
+// застосовуючи передані функціональні опції opts. Повернутий екземпляр безпечний
+// для одночасного використання з кількох горутин.
 func New(opts ...Option) *HTTPProber {
 	p := &HTTPProber{transport: http.DefaultTransport, log: logger.Nop()}
 	for _, o := range opts {
@@ -57,8 +64,12 @@ func New(opts ...Option) *HTTPProber {
 	return p
 }
 
-// Check виконує HTTP GET із тайм-аутом r.TimeoutMs, слідує максимум за
-// domain.MaxRedirects редиректами та повертає класифікований CheckResult.
+// Check виконує рівно один HTTP/HTTPS GET до r.URL із дочірнім контекстом
+// тайм-ауту r.TimeoutMs (скасовується також при скасуванні батьківського ctx),
+// автоматично слідує максимум за domain.MaxRedirects (3) редиректами з виявленням
+// циклів, дренує й закриває тіло відповіді без його аналізу та класифікує результат
+// через domain.EvaluateStatus. Повторні спроби не виконуються; при тайм-ауті,
+// мережевій помилці або помилці редиректу повертає StatusDown із HTTPCode == 0.
 func (p *HTTPProber) Check(ctx context.Context, r domain.Resource) domain.CheckResult {
 	logger.Event(p.log, slog.LevelInfo, logger.ComponentProbe, logger.EventProbeStart,
 		"id", r.ID, "url", r.URL, "timeout_ms", r.TimeoutMs)
